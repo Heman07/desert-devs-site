@@ -1,0 +1,52 @@
+{
+ "checked": "2026-12-24",
+ "challenges": [
+  {
+   "id": "create-ai-agents",
+   "title": "Create AI Agents Championship",
+   "by": "Dubai Chamber of Digital Economy",
+   "summary": "Build an original AI agent for society, personal life, business or youth. Twelve finalists demo live at the grand final in Dubai in the first week of May.",
+   "prize": "USD 150,000 grant for each of four category winners",
+   "who": "Open to everyone, any age, solo or teams of up to six. Youth category leads must be under 21.",
+   "where": "Online, finals in Dubai",
+   "cost": "Free",
+   "closes": null,
+   "when": "Registration closes in January 2027. The exact day isn't published, so enter early.",
+   "status": "open",
+   "needs": "English submission with a prototype, pitch deck and demo video. Winners need a Dubai company to receive the grant.",
+   "url": "https://www.dubaichamberdigital.com/en/create-ai-agents",
+   "label": "Closes in January"
+  },
+  {
+   "id": "eduhackai-05",
+   "title": "EduHackAI Cohort 05",
+   "by": "Sahaba Club",
+   "summary": "Ten days online to turn a learning problem into a working AI product, with a live coaching session every evening and a demo day.",
+   "prize": "No cash prize listed",
+   "who": "Beginners welcome. Teams of up to three, or join alone.",
+   "where": "Online, run from Dubai",
+   "cost": "AED 1,000",
+   "closes": "2027-01-17T20:00:00+04:00",
+   "when": "Starts 17 January 2027 at 8 pm. 60 seats in total.",
+   "status": "open",
+   "needs": "A capable laptop and four to six hours a day.",
+   "url": "https://www.sahabaclub.ai/eduhackai-05.html"
+  },
+  {
+   "id": "innovaite-2027",
+   "title": "UAE InnovAIte 2027",
+   "by": "With the UAE AI Office and National Program for Coders",
+   "summary": "The national AI hackathon for high school students. Teams build online, then finalists present in person.",
+   "prize": "AED 50,000+ prize pool",
+   "who": "High school students at any UAE school, typically teams of two to five",
+   "where": "Online, finals in Dubai",
+   "cost": "Free",
+   "closes": null,
+   "when": "Registration opens soon. Dates to be announced.",
+   "status": "soon",
+   "needs": "Some coding helps. No AI experience needed.",
+   "url": "https://www.uae-innovaite.com/",
+   "label": "Opening soon"
+  }
+ ]
+}

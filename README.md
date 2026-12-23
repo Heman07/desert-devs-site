@@ -1,0 +1,32 @@
+# desertdevs.ae
+
+A static site for GitHub Pages. Firebase supplies sign-in, chat, posts and registrations.
+Until `config.json` is filled in, the site runs as a preview: everything works, but posts stay in the visitor's own browser.
+
+## Connect Firebase (about 10 minutes, free plan)
+
+1. Go to console.firebase.google.com and create a project.
+2. **Authentication > Sign-in method**: enable Google. GitHub is optional; it needs an OAuth app from GitHub's developer settings. If you skip it, remove the GitHub button in `src/main.js`.
+3. **Authentication > Settings > Authorized domains**: add `desertdevs.ae`.
+4. **Firestore Database**: create one in production mode. Choose a region close to the UAE, such as `me-central1`.
+5. **Firestore > Rules**: paste all of `firestore.rules` and publish.
+6. **Project settings > Your apps > Web**: register an app and copy `apiKey`, `authDomain`, `projectId` and `appId` into `config.json`. These values are meant to be public. The rules protect the data.
+7. Sign in on the site once. In **Authentication > Users** copy your User UID, then in Firestore add a document to a collection named `admins` with that UID as its ID. You can now delete any post and download event registrations.
+
+## Everyday edits
+
+| To change | Edit |
+| --- | --- |
+| Challenges | `data/challenges.json`. Update `checked` when you verify them. |
+| Your meetups and hackathons | `community` in `data/events.json`. Set `start` and `end` as `2027-02-14`, and `registration` to `open`, `interest` or `closed`. |
+| Other UAE events | `around` in `data/events.json` |
+| News | Refreshes itself three times a day through `.github/workflows/news.yml` |
+
+Reports from members arrive in the `reports` collection in Firestore.
+
+## Change the code
+
+    npm install
+    npm run build
+
+Source is in `src/`. The build writes to `assets/`.

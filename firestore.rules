@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function text(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function optional(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
+    function mine(d) { return d.uid == request.auth.uid && text(d.name, 40) && d.createdAt == request.time; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // Make someone a moderator by adding a document with their user ID here, in the Firebase console.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+
+    function validProfile(d) {
+      return text(d.name, 40) && optional(d, 'emirate', 30) && optional(d, 'bio', 300)
+        && optional(d, 'link', 200) && optional(d, 'tip', 200)
+        && d.skills is list && d.skills.size() <= 8
+        && d.keys().hasOnly(['name', 'emirate', 'bio', 'link', 'tip', 'skills', 'createdAt', 'weeks', 'lastWeek'])
+        && (!('weeks' in d) || d.weeks is int);
+    }
+    match /users/{uid} {
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == uid && validProfile(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && request.auth.uid == uid && validProfile(request.resource.data)
+        && !changed().hasAny(['createdAt']);
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    function validPost(d) {
+      return d.type in ['project', 'collab', 'learn'] && text(d.title, 100) && text(d.body, 1200)
+        && optional(d, 'sample', 3000) && optional(d, 'url', 300) && optional(d, 'challengeId', 60)
+        && optional(d, 'emirate', 30) && d.tags is list && d.tags.size() <= 5
+        && d.keys().hasOnly(['type', 'title', 'body', 'sample', 'url', 'challengeId', 'emirate', 'tags', 'uid', 'name', 'createdAt', 'voters', 'replyCount', 'status', 'week']);
+    }
+    match /posts/{post} {
+      allow read: if true;
+      allow create: if signedIn() && mine(request.resource.data) && validPost(request.resource.data)
+        && request.resource.data.voters == [] && request.resource.data.replyCount == 0 && request.resource.data.status == 'open';
+      allow update: if signedIn() && (
+        // The author closes a request and credits the helper, who can't be themselves
+        (resource.data.uid == request.auth.uid
+          && changed().hasOnly(['status', 'helperUid', 'helperName', 'solvedAt'])
+          && request.resource.data.status in ['open', 'solved']
+          && request.resource.data.get('helperUid', '') != request.auth.uid)
+        // Anyone adds or removes only their own vote
+        || (changed().hasOnly(['voters'])
+          && request.resource.data.voters.toSet().difference(resource.data.voters.toSet()).hasOnly([request.auth.uid])
+          && resource.data.voters.toSet().difference(request.resource.data.voters.toSet()).hasOnly([request.auth.uid])
+          && request.resource.data.voters.size() == request.resource.data.voters.toSet().size())
+        // Replying bumps the count by one
+        || (changed().hasOnly(['replyCount']) && request.resource.data.replyCount == resource.data.replyCount + 1));
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      match /replies/{reply} {
+        allow read: if true;
+        allow create: if signedIn() && mine(request.resource.data) && text(request.resource.data.text, 1500)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt']);
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+    match /rooms/{room}/messages/{message} {
+      allow read: if true;
+      allow create: if signedIn() && room in ['general', 'hackathons', 'ai', 'mobile', 'web', 'careers']
+        && mine(request.resource.data) && text(request.resource.data.text, 1500)
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt']);
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Anyone can register for an event, no account needed. Only moderators can read the list.
+    match /registrations/{registration} {
+      allow create: if text(request.resource.data.eventId, 60) && text(request.resource.data.name, 80)
+        && text(request.resource.data.email, 120) && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && optional(request.resource.data, 'emirate', 30) && optional(request.resource.data, 'role', 40)
+        && optional(request.resource.data, 'level', 40) && optional(request.resource.data, 'team', 60)
+        && optional(request.resource.data, 'link', 200) && optional(request.resource.data, 'notes', 600)
+        && request.resource.data.keys().hasOnly(['eventId', 'name', 'email', 'emirate', 'role', 'level', 'team', 'link', 'notes', 'createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+    }
+
+    match /reports/{report} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && text(request.resource.data.path, 200) && text(request.resource.data.why, 500)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['path', 'why', 'uid', 'createdAt']);
+      allow read, delete: if isAdmin();
+    }
+  }
+}

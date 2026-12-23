@@ -1,0 +1,71 @@
+{
+ "checked": "2026-12-24",
+ "community": [
+  {
+   "id": "meetup-01",
+   "kind": "meetup",
+   "title": "Desert Devs Meetup 01",
+   "start": null,
+   "end": null,
+   "where": "Dubai or Abu Dhabi, venue to be announced",
+   "cost": "Free",
+   "summary": "An evening of short demos and introductions. Bring something you're building, finished or not.",
+   "registration": "interest"
+  },
+  {
+   "id": "hackathon-01",
+   "kind": "hackathon",
+   "title": "Desert Hackathon 01",
+   "start": null,
+   "end": null,
+   "where": "Dubai, venue to be announced",
+   "cost": "To be announced",
+   "summary": "Our first community hackathon is being planned. Register interest and tell us whether you have a team, so we can match people early.",
+   "registration": "interest"
+  }
+ ],
+ "around": [
+  {
+   "title": "BlockDown Festival Dubai",
+   "start": "2027-01-26",
+   "end": "2027-01-27",
+   "city": "Dubai",
+   "url": "https://dev.events/conferences/block-down-festival-dubai-2027-hzy5kgik"
+  },
+  {
+   "title": "Sharjah Entrepreneurship Festival",
+   "start": "2027-01-30",
+   "end": "2027-01-31",
+   "city": "Sharjah",
+   "url": "https://www.gccbusinessnews.com/sef-2027-application-startup-competition/"
+  },
+  {
+   "title": "Step Dubai",
+   "start": "2027-02-03",
+   "end": "2027-02-04",
+   "city": "Dubai",
+   "url": "https://dev.events/conferences/step-dubai-2027-dw9e-17l"
+  },
+  {
+   "title": "Enterprise Private AI UAE",
+   "start": "2027-03-17",
+   "end": "2027-03-18",
+   "city": "Dubai",
+   "url": "https://dev.events/conferences/enterprise-private-ai-uae-wmwxx9po"
+  },
+  {
+   "title": "DDX Dubai",
+   "start": "2027-03-19",
+   "end": "2027-03-21",
+   "city": "Dubai",
+   "url": "https://dev.events/conferences/ddx-dubai-2027-aqkdo9db"
+  },
+  {
+   "title": "TOKEN2049 Dubai",
+   "start": "2027-04-21",
+   "end": "2027-04-22",
+   "city": "Dubai",
+   "url": "https://dev.events/conferences/token-2049-dubai-zjdfcnml"
+  }
+ ]
+}
