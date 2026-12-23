@@ -20,36 +20,13 @@ const PATHS = {
   home: 'M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z', flag: 'M6 21V4h11l-2.5 4L17 12H6', cal: 'M5 6h14v14H5zM5 10.5h14M9 3.5V7M15 3.5V7',
   grid: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z', learn: 'M3 9.5 12 5l9 4.5-9 4.5zM7 12v4.5c3 2.3 7 2.3 10 0V12', chat: 'M4 5h16v11H11l-4.5 4v-4H4z',
   news: 'M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h4', people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6M16 4.5a3.3 3.3 0 0 1 0 6.3M18 14.4c2 .8 3.2 2.7 3.5 5.6',
+  down: 'M12 3v17M6 14l6 6 6-6', right: 'M3 12h17M14 6l6 6-6 6', left: 'M21 12H4M10 6l-6 6 6 6',
   up: 'M12 19V6M6 11.5 12 5.5l6 6', reply: 'M4 5h16v11H11l-4.5 4v-4H4z', close: 'M6 6l12 12M18 6 6 18', send: 'M4 12 20 5l-5 15-3.5-6.5z', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4',
   moon: 'M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z', auto: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 7.5V12l3 2', cup: 'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10.5h2a2 2 0 0 1 0 5h-2M8 3v3M12 3v3', menu: 'M4 7h16M4 12h16M4 17h16', trash: 'M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13', report: 'M12 4 3 20h18zM12 10v4.5M12 17v.500',
 };
 export function icon(n) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', PATHS[n]); s.append(p); return s;
-}
-/* Every member gets a woven pattern, drawn from the geometry of Al Sadu textiles. */
-export function sadu(seed, size = 40) {
-  let x = 2166136261; for (const c of String(seed)) x = Math.imul(x ^ c.charCodeAt(0), 16777619);
-  const r = () => { x = Math.imul(x ^ (x >>> 15), 2246822519) ^ Math.imul(x ^ (x >>> 13), 3266489917); return (x >>> 0) / 4294967296; };
-  const sets = [['#8e1f33', '#f4ead9', '#17202b', '#e8813a'], ['#17202b', '#f4ead9', '#b32b3d', '#2b9c94'], ['#175e6b', '#f4ead9', '#e8a04a', '#101d2b'], ['#c8553d', '#17202b', '#f4ead9', '#edb458']];
-  const c = sets[Math.floor(r() * sets.length)], NS = 'http://www.w3.org/2000/svg';
-  const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 40 40'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('class', 'sadu'); s.setAttribute('aria-hidden', 'true');
-  const p = (d, f) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('fill', f); s.append(e); };
-  p('M0 0h40v40H0z', c[0]);
-  [[0, 11], [14, 12], [29, 11]].forEach(([y, t], b) => {
-    const k = Math.floor(r() * 4), n = b === 1 ? 2 : 4, w = 40 / n, f = c[1 + Math.floor(r() * 3)], g = c[1 + Math.floor(r() * 3)];
-    p(`M0 ${y}h40v${t}H0z`, b === 1 ? c[2] : c[0]);
-    for (let i = 0; i < n; i++) {
-      const X = i * w, m = X + w / 2;
-      if (k === 0) p(`M${X} ${y + t}L${m} ${y}L${X + w} ${y + t}z`, f);
-      else if (k === 1) p(`M${m} ${y}L${X + w} ${y + t / 2}L${m} ${y + t}L${X} ${y + t / 2}z`, f);
-      else if (k === 2) p(`M${X} ${y}L${m} ${y + t / 2}L${X} ${y + t}zM${X + w} ${y}L${m} ${y + t / 2}L${X + w} ${y + t}z`, f);
-      else p(`M${X + w * .15} ${y + 1.5}h${w * .7}v2.5h-${w * .7}zM${X + w * .3} ${y + t - 5}h${w * .4}v3.5h-${w * .4}z`, f);
-      if (k < 2) p(`M${m - 1.5} ${y + t * .5}h3v3h-3z`, g);
-    }
-  });
-  [12, 27].forEach(y => p(`M0 ${y}h40v1H0z`, c[1]));
-  return s;
 }
 export function ago(t) {
   const m = Math.round((Date.now() - t) / 6e4);

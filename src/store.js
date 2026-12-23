@@ -1,7 +1,7 @@
 /* One interface, two back ends.
    Live: Firebase Auth + Firestore, used as soon as config.json has a projectId.
    Preview: this browser only, with labelled example posts. */
-import { EMIRATES } from './scene.js';
+import { EMIRATES } from './places.js';
 
 const now = () => Date.now();
 export const TIP_HOSTS = ['ziina.com', 'pay.ziina.com', 'buymeacoffee.com', 'www.buymeacoffee.com', 'ko-fi.com', 'paypal.me', 'www.paypal.me', 'github.com'];

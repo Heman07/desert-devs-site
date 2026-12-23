@@ -1,5 +1,8 @@
-import { h, fill, icon, sadu, ago, rich, toast, dialog, form, oops } from './ui.js';
-import { createScene, EMIRATES, dubaiHour, elevation } from './scene.js';
+import { h, fill, icon, ago, rich, toast, dialog, form, oops } from './ui.js';
+import { EMIRATES } from './places.js';
+import { avatar, poster } from './pix.js';
+import { calm, lenis, onTick, scrollTo, jump, decode, watchDecodes, throughTube } from './motion.js';
+import { homeView } from './home.js';
 import { openStore, safeUrl, TIP_HOSTS } from './store.js';
 import challengesData from '../data/challenges.json';
 import eventsData from '../data/events.json';
@@ -21,6 +24,13 @@ const BUILDS = [
   ['Tenancy explainer', 'Upload a lease, get the clauses that matter in plain words.'],
   ['New to the UAE', 'A first-week checklist that adapts to the emirate.'],
 ];
+const VISION = [
+            ['March 2027', 'Mira', 'The first phase of the government\u2019s personal AI assistant is planned.', 'https://www.wam.ae/en/article/c3j6wi2-uae-builds-future-through-innovation', 'WAM'],
+            ['By 2028', '50%', 'of government sectors, services and operations running on agentic AI, within two years of April 2026.', 'https://gulfnews.com/business/uae-enlists-17-ai-partners-in-push-to-transform-50-of-government-operations-1.500762957', 'Gulf News'],
+            ['By 2031', '19.4%', 'of GDP from the digital economy, up from 9.7% when the strategy was set in 2022.', 'https://www.khaleejtimes.com/uae/government/uae-new-digital-economy-strategy-to-double-gdp-contribution-to-19-4-in-10-years', 'Khaleej Times'],
+            ['Under way', '100,000', 'coders to attract and train, with Golden Visas for top talent.', 'https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/finance-and-economy/the-national-program-for-coders', 'National Program for Coders'],
+            ['Planned', '5 GW', 'UAE and US AI campus in Abu Dhabi, home to the 1 GW Stargate UAE cluster.', 'https://www.thenationalnews.com/news/uae/2026/12/07/uae-could-move-ahead-in-ai-race-amid-global-data-centre-energy-shortfall-dubai-conference-told/', 'The National'],
+          ];
 const DAY = 864e5;
 const local = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* fine */ } } };
 
@@ -66,10 +76,10 @@ const need = fn => () => (S.user ? fn() : signIn(fn));
 function profile() {
   const u = S.user;
   dialog('Your profile', (b, close) => {
-    add2(b, h('div', { class: 'who big' }, sadu(u.uid, 64), h('div', null, h('strong', null, u.name), h('p', null, u.weeks > 1 ? `Active ${u.weeks} weeks in a row` : 'Visit once a week to build a streak'))),
+    add2(b, h('div', { class: 'who big' }, avatar(u.uid, 64), h('div', null, h('strong', null, u.name), h('p', null, u.weeks > 1 ? `Active ${u.weeks} weeks in a row` : 'Visit once a week to build a streak'))),
       form([
         { name: 'name', label: 'Name', required: true, max: 40, value: u.name, half: true },
-        { name: 'emirate', label: 'Emirate', options: EMIRATES, value: u.emirate, half: true, hint: 'Adds light to that emirate\u2019s beacon.' },
+        { name: 'emirate', label: 'Emirate', options: EMIRATES, value: u.emirate, half: true, hint: 'Helps people nearby find you.' },
         { name: 'skills', label: 'What you can help with', max: 160, value: (u.skills || []).join(', '), ph: 'Flutter, SQL, product design', hint: 'Separate with commas. Learners find you by these.' },
         { name: 'bio', label: 'What you\u2019re building', rows: 2, max: 300, value: u.bio },
         { name: 'link', label: 'Website or GitHub', max: 200, value: u.link, ph: 'https://' },
@@ -92,7 +102,7 @@ async function refreshCounts() { try { counts = await S.counts(); changed(); } c
 
 /* ---------- posts ---------- */
 const of = t => posts.filter(p => p.type === t);
-const byline = p => h('div', { class: 'who' }, sadu(p.uid, 28), h('span', null, p.name), p.example ? h('span', { class: 'example' }, 'Example') : h('time', null, ago(p.createdAt)));
+const byline = p => h('div', { class: 'who' }, avatar(p.uid, 28), h('span', null, p.name), p.example ? h('span', { class: 'example' }, 'Example') : h('time', null, ago(p.createdAt)));
 const tagList = t => t?.length ? h('ul', { class: 'tags' }, t.map(x => h('li', null, x))) : null;
 
 function voteBtn(p) {
@@ -122,7 +132,7 @@ function openPost(id) {
         !p.example && !own && S.user && h('button', { class: 'link', onclick: () => report('posts/' + id) }, 'Report'),
         (own || S.user?.admin) && h('button', { class: 'link', onclick: () => confirmDelete(async () => { await S.removePost(id); close(); }) }, 'Delete'));
       fill(rep, p.status === 'solved' && p.type === 'learn' && thanks(p, own),
-        replies.map(r => h('div', { class: 'reply' }, sadu(r.uid, 32), h('div', null, h('div', { class: 'who' }, h('strong', null, r.name), r.example ? h('span', { class: 'example' }, 'Example') : h('time', null, ago(r.createdAt))), h('div', { class: 'prose', dir: 'auto' }, rich(r.text)),
+        replies.map(r => h('div', { class: 'reply' }, avatar(r.uid, 32), h('div', null, h('div', { class: 'who' }, h('strong', null, r.name), r.example ? h('span', { class: 'example' }, 'Example') : h('time', null, ago(r.createdAt))), h('div', { class: 'prose', dir: 'auto' }, rich(r.text)),
           own && p.type === 'learn' && p.status === 'open' && r.uid !== p.uid && h('button', { class: 'btn small', onclick: () => act(() => S.updatePost(id, { status: 'solved', helperUid: r.uid, helperName: r.name }), `${r.name} gets the credit`) }, 'This helped me')))),
         !replies.length && p.status === 'open' && h('p', { class: 'empty' }, p.type === 'learn' ? 'Nobody has offered yet. If you know this, one paragraph is enough to start.' : p.type === 'collab' ? 'No replies yet. Say what you would bring to the team.' : 'No feedback yet. Tell them what worked and what didn\u2019t.'));
     };
@@ -173,60 +183,22 @@ function newPost(type, extra = {}) {
 }
 
 /* ---------- pages ---------- */
-const head = (title, sub, ...actions) => h('header', { class: 'page-head' }, h('div', null, h('h1', null, title), h('p', null, sub)), actions.length ? h('div', { class: 'actions' }, actions) : null);
-
-function heroView() {
-  const canvas = h('canvas', { 'aria-hidden': 'true' }), pins = h('div', { class: 'pins' });
-  const clock = h('output', { class: 'clock' }), slider = h('input', { type: 'range', min: '0', max: '24', step: '0.05', 'aria-label': 'Move the sun through the day' });
-  const back = h('button', { class: 'link', hidden: true, onclick: () => { manual = null; tick(); } }, 'Back to now');
-  let manual = null;
-  const words = x => { const e = elevation(x), am = x < 12; return e > 12 ? 'daylight' : e > 0 ? (am ? 'early sun' : 'golden hour') : e > -12 ? (am ? 'dawn' : 'dusk') : 'night'; };
-  const hero = h('section', { class: 'hero' }, canvas, pins,
-    h('div', { class: 'hero-copy' }, h('h1', null, 'Build with the people around you'), h('p', null, 'Desert Devs is where developers in the UAE find teammates, learn from each other and show what they shipped.'),
-      h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => (S.user ? go('chat') : signIn(() => profile())) }, 'Join the community'), h('a', { class: 'btn quiet', href: '#challenges' }, 'See open challenges'))),
-    h('div', { class: 'sunbar' }, h('div', { class: 'sunbar-top' }, clock, back), slider));
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const btns = EMIRATES.map(name => { const n = h('span', null); const b = h('button', { class: 'pin', onclick: () => { builderFilter = name; go('builders'); }, onpointerenter: () => sc?.hot(name), onpointerleave: () => sc?.hot(null), onfocus: () => sc?.hot(name), onblur: () => sc?.hot(null) }, h('b', null, name), n); pins.append(b); return { b, n, name }; });
-  const sc = createScene(canvas, { reduced: calm, onBeacons: ps => ps.forEach((p, i) => { btns[i].b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; btns[i].b.classList.toggle('off', p.x < 6 || p.x > canvas.clientWidth - 40); }) });
-  if (!sc) hero.classList.add('flat');
-  function tick() {
-    const x = manual ?? dubaiHour(); sc?.setHour(x); setTheme(x);
-    if (manual == null) slider.value = x;
-    back.hidden = manual == null;
-    const m = Math.floor((x % 24) * 60), t = `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'am' : 'pm'}`;
-    clock.textContent = manual == null ? `${t} in Dubai, ${words(x)}` : `${t}, ${words(x)}`;
-    slider.setAttribute('aria-valuetext', clock.textContent);
-  }
-  slider.addEventListener('input', () => { manual = +slider.value; tick(); });
-  hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') sc?.pointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
-  const timer = setInterval(tick, 20000);
-  const io = new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? sc?.start() : sc?.stop())); io.observe(hero);
-  const vis = () => (document.hidden ? sc?.stop() : hero.getBoundingClientRect().bottom > 0 && sc?.start()); document.addEventListener('visibilitychange', vis);
-  const onScroll = () => sc?.scroll(Math.min(1, scrollY / innerHeight)); if (!calm) addEventListener('scroll', onScroll, { passive: true });
-  const upd = () => { btns.forEach(({ n, name }) => { n.textContent = counts[name] ? plural(counts[name], 'builder') : 'Be the first'; }); sc?.counts(counts); }; listeners.add(upd); upd(); tick();
-  pageOff.push(() => { clearInterval(timer); io.disconnect(); document.removeEventListener('visibilitychange', vis); removeEventListener('scroll', onScroll); listeners.delete(upd); sc?.destroy(); setTheme(dubaiHour()); });
-  return hero;
-}
+const head = (title, sub, ...actions) => {
+  const canvas = h('canvas', { 'aria-hidden': 'true' });
+  const el = h('header', { class: 'page-head' }, h('div', { class: 'ph-copy' }, h('h1', { 'data-d': 26 }, title), h('p', null, sub), actions.length ? h('div', { class: 'actions' }, actions) : null), h('div', { class: 'ph-pc' }, canvas));
+  let pc, gone; const mode = document.body.dataset.page;
+  import('./pc.js').then(({ createPC }) => {
+    if (gone) return; pc = createPC(canvas, { mode, reduced: calm, onReady: ok => ok && canvas.classList.add('on') }); if (!pc) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? pc.start() : pc.stop())); io.observe(el);
+    const mv = e => pc.pointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); addEventListener('pointermove', mv, { passive: true });
+    pageOff.push(() => { io.disconnect(); removeEventListener('pointermove', mv); pc.destroy(); });
+  }).catch(console.error);
+  pageOff.push(() => { gone = true; });
+  return el;
+};
 
 const views = {
-  home() {
-    const since = h('p', { class: 'since' });
-    const mine = h('div', { class: 'rows' });
-    return [heroView(), h('div', { class: 'wrap' },
-      h('section', { class: 'week' },
-        h('div', { class: 'week-main' }, h('p', { class: 'kicker' }, `Build of the week ${week.n}`), h('h2', null, build[0]), h('p', null, build[1], ' Use any stack, keep it small, and publish it before Monday.'),
-          h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: need(() => newPost('project', { week: week.key })) }, 'Publish your build'), h('a', { class: 'btn quiet', href: '#showcase' }, 'See the entries'))),
-        live(h('div', { class: 'week-side' }), () => { const n = posts.filter(p => p.week === week.key).length, left = 7 - ((new Date(Date.now() + 4 * 36e5).getUTCDay() + 6) % 7); return [h('b', null, String(left)), h('span', null, left === 1 ? 'day left' : 'days left'), h('span', { class: 'sub' }, n ? plural(n, 'build') + ' so far' : 'No builds yet, go first')]; })),
-      live(since, () => { const n = lastVisit ? posts.filter(p => !p.example && p.createdAt > lastVisit && p.uid !== S?.user?.uid).length : 0; since.hidden = !n; return n ? `${plural(n, 'new post')} since your last visit` : ''; }),
-      h('section', null, sec('Open challenges', 'challenges', 'All challenges'), h('div', { class: 'clist' }, challenges.challenges.map(c => h('a', { class: 'cline', href: '#challenges' }, h('h3', null, c.title), h('span', null, c.prize), deadline(c))))),
-      h('div', { class: 'two' },
-        h('section', null, sec('Someone wants to learn', 'learn', 'All requests'), live(h('div', { class: 'rows' }), () => listState(of('learn').filter(p => p.status === 'open').slice(0, 3), row, 'No open requests. Ask the first one.'))),
-        h('section', null, sec('Teams forming', 'challenges', 'Find a team'), live(mine, () => listState(of('collab').filter(p => p.status === 'open').slice(0, 3), row, 'No team requests yet. Post what you need.')))),
-      h('section', null, sec('Fresh from the showcase', 'showcase', 'All projects'), live(h('div', { class: 'shots' }), () => listState(ranked().slice(0, 3), shot, 'Nothing here yet. Your project could be the first thing people see.'))),
-      h('div', { class: 'two' },
-        h('section', null, sec('Next events', 'events', 'All events'), h('ul', { class: 'evmini' }, upcoming().slice(0, 4).map(e => h('li', null, dateBox(e), h('div', null, h('strong', null, e.title), h('span', null, e.city)))))),
-        h('section', null, sec('UAE tech news', 'news', 'All news'), h('ul', { class: 'nmini' }, news.items.slice(0, 4).map(n => h('li', null, extLink(n.url, n.title), h('span', null, `${n.source}, ${fmt(n.date)}`)))))))];
-  },
+  home: () => homeView(ctx),
 
   challenges() {
     return h('div', { class: 'wrap' }, head('Challenges', 'Competitions you can enter from the UAE. Read the details, then leave a request if you want teammates.', h('button', { class: 'btn', onclick: need(() => newPost('collab')) }, 'Find a teammate')),
@@ -236,7 +208,7 @@ const views = {
         return h('article', { class: 'ch', id: c.id }, h('div', { class: 'ch-main' }, h('div', { class: 'ch-top' }, h('p', { class: 'by' }, c.by), deadline(c)), h('h2', null, c.title), h('p', { class: 'lead' }, c.summary),
           h('dl', null, [['Prize', c.prize], ['When', c.when], ['Who can enter', c.who], ['Where', c.where], ['Cost', c.cost], ['You\u2019ll need', c.needs]].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
           extLink(c.url, 'Go to the official page', 'btn quiet')),
-          h('aside', null, box, live(h('div', { class: 'asks' }), () => { const l = of('collab').filter(p => p.challengeId === c.id && p.status === 'open'); return l.length ? [h('p', { class: 'asks-n' }, plural(l.length, 'person', 'people') + ' looking for a team'), l.slice(0, 4).map(p => h('button', { class: 'askrow', onclick: () => openPost(p.id) }, sadu(p.uid, 28), h('span', null, h('b', null, p.name, p.example && ' (example)'), h('span', { dir: 'auto' }, p.body))))] : null; })));
+          h('aside', null, box, live(h('div', { class: 'asks' }), () => { const l = of('collab').filter(p => p.challengeId === c.id && p.status === 'open'); return l.length ? [h('p', { class: 'asks-n' }, plural(l.length, 'person', 'people') + ' looking for a team'), l.slice(0, 4).map(p => h('button', { class: 'askrow', onclick: () => openPost(p.id) }, avatar(p.uid, 28), h('span', null, h('b', null, p.name, p.example && ' (example)'), h('span', { dir: 'auto' }, p.body))))] : null; })));
       })),
       h('p', { class: 'note' }, `Details checked on ${fmt(challenges.checked, { year: 'numeric' })}. Organisers can change dates, so confirm on the official page.`),
       h('section', null, h('h2', { class: 'sec-t' }, 'All team requests'), live(h('div', { class: 'rows grid2' }), () => listState(of('collab'), row, 'No team requests yet. Post what you need and what you bring.'))));
@@ -268,7 +240,7 @@ const views = {
     return h('div', { class: 'wrap' }, head('Learn from each other', 'Say what you want to learn and add a sample. Someone who knows it will help.', h('button', { class: 'btn', onclick: need(() => newPost('learn')) }, 'Ask to learn')),
       h('div', { class: 'learn' }, h('div', null, h('div', { class: 'bar' }, seg, find), out),
         h('aside', null, h('ol', { class: 'steps' }, [['Ask', 'Post the topic with a sample.'], ['Connect', 'A helper replies and you work it out together.'], ['Thank them', 'Mark the reply that helped, then buy a coffee if you like.']].map(([a, b]) => h('li', null, h('strong', null, a), h('span', null, b)))),
-          h('h2', { class: 'sec-t' }, 'Top helpers'), live(h('ul', { class: 'helpers' }), () => { const m = {}; of('learn').forEach(p => { if (p.status === 'solved' && p.helperUid) (m[p.helperUid] ||= { n: 0, name: p.helperName }).n++; }); const l = Object.entries(m).sort((a, b) => b[1].n - a[1].n).slice(0, 5); return l.length ? l.map(([u, x]) => h('li', null, sadu(u, 32), h('span', null, x.name), h('b', null, plural(x.n, 'thank you', 'thank yous')))) : h('li', { class: 'empty' }, 'The first person to solve a request leads this list.'); }))));
+          h('h2', { class: 'sec-t' }, 'Top helpers'), live(h('ul', { class: 'helpers' }), () => { const m = {}; of('learn').forEach(p => { if (p.status === 'solved' && p.helperUid) (m[p.helperUid] ||= { n: 0, name: p.helperName }).n++; }); const l = Object.entries(m).sort((a, b) => b[1].n - a[1].n).slice(0, 5); return l.length ? l.map(([u, x]) => h('li', null, avatar(u, 32), h('span', null, x.name), h('b', null, plural(x.n, 'thank you', 'thank yous')))) : h('li', { class: 'empty' }, 'The first person to solve a request leads this list.'); }))));
   },
 
   chat() {
@@ -287,7 +259,7 @@ const views = {
           const d = fmt(m.createdAt, { weekday: 'long' }), sep = d !== day && h('p', { class: 'daysep' }, d); day = d;
           const same = !sep && prev && prev.uid === m.uid && m.createdAt - prev.createdAt < 3e5; prev = m;
           const mod = S.user && (S.user.uid === m.uid || S.user.admin);
-          return [sep, h('div', { class: 'msg' + (same ? ' same' : '') + (S.user?.uid === m.uid ? ' me' : '') }, same ? h('span') : sadu(m.uid, 36), h('div', null, !same && h('div', { class: 'who' }, h('strong', null, m.name), m.example ? h('span', { class: 'example' }, 'Example') : h('time', null, new Date(m.createdAt).toLocaleTimeString('en-AE', { hour: 'numeric', minute: '2-digit' }))), h('div', { class: 'prose', dir: 'auto' }, rich(m.text))),
+          return [sep, h('div', { class: 'msg' + (same ? ' same' : '') + (S.user?.uid === m.uid ? ' me' : '') }, same ? h('span') : avatar(m.uid, 36), h('div', null, !same && h('div', { class: 'who' }, h('strong', null, m.name), m.example ? h('span', { class: 'example' }, 'Example') : h('time', null, new Date(m.createdAt).toLocaleTimeString('en-AE', { hour: 'numeric', minute: '2-digit' }))), h('div', { class: 'prose', dir: 'auto' }, rich(m.text))),
             !m.example && S.user && h('button', { class: 'icon-btn', 'aria-label': mod ? 'Delete message' : 'Report message', onclick: () => (mod ? confirmDelete(() => S.removeMessage(r, m.id)) : report(`rooms/${r}/messages/${m.id}`)) }, icon(mod ? 'trash' : 'report')))];
         }));
         if (stick) log.scrollTop = log.scrollHeight;
@@ -302,20 +274,14 @@ const views = {
     return h('div', { class: 'wrap' }, head('UAE tech news', `Headlines from local and regional sources. Updated ${fmt(news.updated)}.`),
       h('div', { class: 'newsgrid' }, h('div', null, h('article', { class: 'lead-news' }, h('span', { class: 'src' }, `${a.source}, ${fmt(a.date)}`), h('h2', null, extLink(a.url, a.title)), a.summary && h('p', null, a.summary)), h('ul', { class: 'newslist' }, rest.map(n => h('li', null, h('h3', null, extLink(n.url, n.title)), h('span', { class: 'src' }, `${n.source}, ${fmt(n.date)}`))))),
         h('aside', { class: 'vision' }, h('h2', null, 'Where the country is heading'), h('p', null, 'The targets worth building towards.'),
-          h('ol', null, [
-            ['March 2027', 'Mira', 'The first phase of the government\u2019s personal AI assistant is planned.', 'https://www.wam.ae/en/article/c3j6wi2-uae-builds-future-through-innovation', 'WAM'],
-            ['By 2028', '50%', 'of government sectors, services and operations running on agentic AI, within two years of April 2026.', 'https://gulfnews.com/business/uae-enlists-17-ai-partners-in-push-to-transform-50-of-government-operations-1.500762957', 'Gulf News'],
-            ['By 2031', '19.4%', 'of GDP from the digital economy, up from 9.7% when the strategy was set in 2022.', 'https://www.khaleejtimes.com/uae/government/uae-new-digital-economy-strategy-to-double-gdp-contribution-to-19-4-in-10-years', 'Khaleej Times'],
-            ['Under way', '100,000', 'coders to attract and train, with Golden Visas for top talent.', 'https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/finance-and-economy/the-national-program-for-coders', 'National Program for Coders'],
-            ['Planned', '5 GW', 'UAE and US AI campus in Abu Dhabi, home to the 1 GW Stargate UAE cluster.', 'https://www.thenationalnews.com/news/uae/2026/12/07/uae-could-move-ahead-in-ai-race-amid-global-data-centre-energy-shortfall-dubai-conference-told/', 'The National'],
-          ].map(([w, n, t, u, s]) => h('li', null, h('span', { class: 'src' }, w), h('strong', null, n), h('p', null, t), extLink(u, s, 'link')))))));
+          h('ol', null, VISION.map(([w, n, t, u, s]) => h('li', null, h('span', { class: 'src' }, w), h('strong', null, n), h('p', null, t), extLink(u, s, 'link')))))));
   },
 
   builders() {
     const out = h('div', { class: 'people' }); let all = null, q = '';
     const sel = h('select', { 'aria-label': 'Emirate', onchange: e => { builderFilter = e.target.value; draw(); } }, h('option', { value: '' }, 'All emirates'), EMIRATES.map(e => h('option', { value: e, selected: e === builderFilter }, e)));
     const draw = () => { const l = (all || []).filter(u => (!builderFilter || u.emirate === builderFilter) && (u.name + (u.skills || []).join(' ') + (u.bio || '')).toLowerCase().includes(q));
-      fill(out, !all ? h('p', { class: 'empty' }, 'Loading builders') : l.length ? l.map(u => h('article', { class: 'person' }, sadu(u.uid, 56), h('div', null, h('h3', null, u.name), u.emirate && h('p', { class: 'meta' }, u.emirate), u.bio && h('p', { dir: 'auto' }, u.bio), tagList(u.skills), safeUrl(u.link) && extLink(u.link, new URL(u.link).hostname.replace('www.', ''), 'link')))) : h('p', { class: 'empty' }, q ? 'Nobody matches that search.' : builderFilter ? `No builders in ${builderFilter} yet. Set your emirate and light the first beacon.` : 'No builders yet. Add your profile and be the first.')); };
+      fill(out, !all ? h('p', { class: 'empty' }, 'Loading builders') : l.length ? l.map(u => h('article', { class: 'person tilt' }, avatar(u.uid, 56), h('div', null, h('h3', null, u.name), u.emirate && h('p', { class: 'meta' }, u.emirate), u.bio && h('p', { dir: 'auto' }, u.bio), tagList(u.skills), safeUrl(u.link) && extLink(u.link, new URL(u.link).hostname.replace('www.', ''), 'link')))) : h('p', { class: 'empty' }, q ? 'Nobody matches that search.' : builderFilter ? `No builders in ${builderFilter} yet. Set your emirate and be the first.` : 'No builders yet. Add your profile and be the first.')); };
     const load = () => S.users().then(u => { all = u; draw(); }, e => { console.error(e); all = []; draw(); });
     load(); draw(); listeners.add(load); pageOff.push(() => { listeners.delete(load); builderFilter = ''; });
     return h('div', { class: 'wrap' }, head('Builders', 'Find someone by what they know or where they are.', h('button', { class: 'btn', onclick: need(profile) }, 'Edit your profile')), h('div', { class: 'bar' }, sel, h('input', { type: 'search', placeholder: 'Search a skill or name', 'aria-label': 'Search a skill or name', oninput: e => { q = e.target.value.toLowerCase(); draw(); } })), out);
@@ -332,15 +298,8 @@ function deadline(c) {
   if (c.closes) { const d = Math.ceil((new Date(c.closes) - Date.now()) / DAY); return d <= 0 ? h('span', { class: 'dl' }, 'Closed') : h('span', { class: 'dl' + (d <= 14 ? ' hot' : '') }, h('b', null, String(d)), d === 1 ? ' day left' : ' days left'); }
   return h('span', { class: 'dl' }, c.label || 'Open now');
 }
-/* A generated cover: dune contours shaped by the project's name */
-function cover(p) {
-  let x = 7; for (const c of p.title) x = (x * 31 + c.charCodeAt(0)) >>> 0;
-  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 320 150'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); s.setAttribute('class', 'cover c' + (x % 4)); s.setAttribute('aria-hidden', 'true');
-  const sun = document.createElementNS(NS, 'circle'); sun.setAttribute('cx', 60 + x % 200); sun.setAttribute('cy', 48 + x % 30); sun.setAttribute('r', 16 + x % 14); s.append(sun);
-  for (let i = 0; i < 4; i++) { const a = 62 + i * 22, k = ((x >> (i * 3)) % 60), e = document.createElementNS(NS, 'path'); e.setAttribute('d', `M0 ${a + 14}C${50 + k} ${a - 20} ${100 + k} ${a - 16} ${140 + k} ${a + 4}C${190 + k} ${a + 26} 260 ${a - 10 - k / 6} 320 ${a - 4}V150H0z`); e.setAttribute('class', 'l' + i); s.append(e); }
-  return s;
-}
-const shot = p => h('article', { class: 'shot' }, h('button', { class: 'shot-open', onclick: () => openPost(p.id), 'aria-label': `Open ${p.title}` }, cover(p)), h('div', { class: 'shot-b' }, h('div', null, h('h3', { dir: 'auto' }, p.title), h('p', { dir: 'auto' }, p.body)), voteBtn(p)), h('footer', null, byline(p), tagList(p.tags)));
+const cover = p => h('span', { class: 'cover' }, poster(p.title), h('span', { class: 'cover-t', 'aria-hidden': 'true' }, p.title));
+const shot = p => h('article', { class: 'shot tilt' }, h('button', { class: 'shot-open', onclick: () => openPost(p.id), 'aria-label': `Open ${p.title}` }, cover(p)), h('div', { class: 'shot-b' }, h('div', null, h('h3', { dir: 'auto' }, p.title), h('p', { dir: 'auto' }, p.body)), voteBtn(p)), h('footer', null, byline(p), tagList(p.tags)));
 function segment(opts, val, cb) { const el = h('div', { class: 'seg', role: 'group' }); const draw = () => fill(el, opts.map(([v, l]) => h('button', { 'aria-pressed': String(v === val), onclick: () => { val = v; draw(); cb(v); } }, l))); draw(); return el; }
 
 function register(e) {
@@ -361,7 +320,7 @@ function register(e) {
         if (v.link && !safeUrl(v.link)) throw oops('Start your link with https://');
         for (const k in v) if (!v[k]) delete v[k];
         await S.register({ ...v, eventId: e.id });
-        fill(b, h('div', { class: 'okay' }, sadu(v.email, 64), h('h3', null, S.live ? `You\u2019re on the list, ${v.name.split(' ')[0]}` : 'Preview registration saved'), h('p', null, S.live ? `We\u2019ll write to ${v.email} when there\u2019s news.` : 'It stays in this browser and reaches nobody. Real registrations start once the site is connected.'), h('div', { class: 'actions' }, extLink(WA, 'Join the WhatsApp group', 'btn'), h('button', { class: 'btn quiet', onclick: close }, 'Done'))));
+        fill(b, h('div', { class: 'okay' }, avatar(v.email, 64), h('h3', null, S.live ? `You\u2019re on the list, ${v.name.split(' ')[0]}` : 'Preview registration saved'), h('p', null, S.live ? `We\u2019ll write to ${v.email} when there\u2019s news.` : 'It stays in this browser and reaches nobody. Real registrations start once the site is connected.'), h('div', { class: 'actions' }, extLink(WA, 'Join the WhatsApp group', 'btn'), h('button', { class: 'btn quiet', onclick: close }, 'Done'))));
       }), h('small', null, 'We use these details only to run this event. Only organisers can see them.'));
   });
 }
@@ -375,46 +334,43 @@ async function exportRegs(e) {
 }
 
 /* ---------- shell ---------- */
-let themePref = local.get('dd-theme') || 'auto', themeHour = dubaiHour();
-function setTheme(x) { if (x != null) themeHour = x; const day = themePref === 'auto' ? elevation(themeHour) > -1 : themePref === 'day'; document.documentElement.dataset.look = day ? 'day' : 'night'; document.documentElement.dataset.sky = elevation(themeHour) > -1 ? 'day' : 'night'; }
 const go = r => { location.hash = '#' + r; };
 const nav = h('nav', { class: 'nav', 'aria-label': 'Main' }), tabs = h('nav', { class: 'tabs', 'aria-label': 'Main' }), acct = h('div', { class: 'acct' }), main = h('main', { id: 'main', tabindex: '-1' }), banner = h('div', { class: 'banner', hidden: true });
-function themeBtn() {
-  const b = h('button', { class: 'icon-btn' }); const d = () => { fill(b, icon({ auto: 'auto', day: 'sun', night: 'moon' }[themePref])); b.setAttribute('aria-label', `Theme: ${{ auto: 'follows the sun', day: 'day', night: 'night' }[themePref]}`); b.title = b.getAttribute('aria-label'); };
-  b.onclick = () => { themePref = { auto: 'day', day: 'night', night: 'auto' }[themePref]; local.set('dd-theme', themePref); setTheme(); d(); toast(b.title); }; d(); return b;
-}
 function shell() {
   const foot = h('footer', { class: 'foot' }, h('div', { class: 'wrap' }, h('div', null, h('strong', null, 'Desert Devs'), h('p', null, 'A community for developers across the UAE.')), h('ul', null, SOCIAL.map(([n, u]) => h('li', null, extLink(u, n)))), h('ul', null, NAV.map(([r, n]) => h('li', null, h('a', { href: '#' + r }, n))))));
-  document.getElementById('app').append(h('a', { class: 'skip', href: '#main', onclick: e => { e.preventDefault(); main.focus(); } }, 'Skip to content'), h('header', { class: 'top' }, h('a', { class: 'brand', href: '#home' }, h('img', { src: LOGO, alt: '', width: 36, height: 36 }), 'Desert Devs'), nav, h('div', { class: 'top-end' }, themeBtn(), acct)), banner, main, foot, tabs);
+  document.getElementById('app').append(h('a', { class: 'skip', href: '#main', onclick: e => { e.preventDefault(); main.focus(); } }, 'Skip to content'), h('header', { class: 'top' }, h('a', { class: 'brand', href: '#home' }, h('img', { src: LOGO, alt: '', width: 34, height: 34 }), h('b', null, 'Desert Devs'), h('small', null, 'The UAE\u2019s', h('br'), 'developer community')), nav, acct), banner, main, foot, tabs);
 }
 const LOGO = 'assets/logo.png';
+const ctx = { get S() { return S; }, get posts() { return posts; }, get challenges() { return challenges.challenges; }, get events() { return events; }, get news() { return news; }, live: (...a) => live(...a), off: f => pageOff.push(f), listState: (...a) => listState(...a), of, week, build, lastVisit, SOCIAL, WA, need, newPost, signIn, profile, openPost, go: r => go(r), cover: p => cover(p), voteBtn: p => voteBtn(p), byline: p => byline(p), ranked: () => ranked(), upcoming: () => upcoming(), dateBox: e => dateBox(e), deadline: c => deadline(c), extLink: (...a) => extLink(...a), fmt, plural, VISION: () => VISION };
+let shownRoute = null;
 function route() {
+  const r = location.hash; if (shownRoute === null) { shownRoute = r; return render(); } shownRoute = r; throughTube(render);
+}
+function render() {
   const r = (location.hash.match(/^#\/?(\w*)/)?.[1]) || 'home', v = views[r] ? r : 'home';
   pageOff.forEach(f => f()); pageOff = [];
   document.body.dataset.page = v;
   const link = ([k, n, i]) => h('a', { href: '#' + k, 'aria-current': k === v ? 'page' : null }, icon(i), h('span', null, n));
   fill(nav, NAV.map(link));
   fill(tabs, [['home', 'Home', 'home'], NAV[0], NAV[3], NAV[4]].map(link), h('button', { 'aria-current': ['events', 'showcase', 'news', 'builders'].includes(v) ? 'page' : null, onclick: () => dialog('More', (b, close) => { b.append(h('div', { class: 'more' }, [NAV[1], NAV[2], NAV[5], NAV[6]].map(n => { const a = link(n); a.addEventListener('click', close); return a; }), extLink(WA, 'WhatsApp group'))); }, 'narrow') }, icon('menu'), h('span', null, 'More')));
-  fill(main, views[v]()); scrollTo(0, 0);
+  fill(main, views[v]()); jump(); if (v !== 'chat') pageOff.push(watchDecodes(main));
   document.title = v === 'home' ? 'Desert Devs' : `${NAV.find(n => n[0] === v)[1]}, Desert Devs`;
 }
 const fresh = async (u, fallback, ok) => { try { const r = await fetch(u, { cache: 'no-cache' }); const j = r.ok && await r.json(); return ok(j) ? j : fallback; } catch { return fallback; } };
 
 (async () => {
-  setTheme(); shell();
+  shell();
   const [cfg, c, e, n] = await Promise.all([fresh('config.json', {}, x => x), fresh('data/challenges.json', challengesData, x => x?.challenges), fresh('data/events.json', eventsData, x => x?.community), fresh('data/news.json', newsData, x => x?.items?.length)]);
   challenges = c; events = e; news = n;
   try { S = await openStore(cfg); } catch (x) { console.error(x); S = await openStore({}); }
-  if (!S.live) { banner.hidden = false; fill(banner, 'Preview: what you post stays in this browser');
-    document.documentElement.style.setProperty('--ban', banner.offsetHeight + 'px'); }
+  if (!S.live) { banner.hidden = false; banner.title = 'Posts stay in this browser'; fill(banner, 'Preview'); }
   let was;
   S.onUser(u => {
-    fill(acct, u ? h('button', { class: 'me-btn', onclick: profile, 'aria-label': 'Your profile' }, sadu(u.uid, 34)) : h('button', { class: 'btn small', onclick: () => signIn() }, 'Sign in'));
+    fill(acct, u ? h('button', { class: 'me-btn', onclick: profile, 'aria-label': 'Your profile' }, avatar(u.uid, 34)) : h('button', { class: 'btn small', onclick: () => signIn() }, 'Sign in'));
     if (u && u.uid !== was) { was = u.uid; streak(u); } if (!u) was = null; changed();
   });
   S.watchPosts((p, err) => { posts = p; postsReady = true; postsError = !!err; changed(); });
   refreshCounts();
   addEventListener('hashchange', route); route();
-  setInterval(() => { if (document.body.dataset.page !== 'home') setTheme(dubaiHour()); }, 60000);
   addEventListener('pagehide', () => local.set('dd-visit', String(Date.now())));
 })();
