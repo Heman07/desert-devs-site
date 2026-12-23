@@ -55,7 +55,7 @@ function signIn(then) {
       for (const k of b.querySelectorAll('button')) k.disabled = false;
     };
     add2(b, h('p', null, 'You can read everything without an account. Sign in when you want to post, reply or chat.'),
-      h('div', { class: 'signin' }, h('button', { class: 'btn', onclick: go('google') }, 'Continue with Google'), h('button', { class: 'btn quiet', onclick: go('github') }, 'Continue with GitHub')), err,
+      h('div', { class: 'signin' }, h('button', { class: 'btn', onclick: go('google') }, 'Continue with Google')), err,
       h('small', null, 'Other members see your name and whatever you add to your profile. Your email stays private.'));
   }, 'narrow');
 }

@@ -6,8 +6,8 @@ Until `config.json` is filled in, the site runs as a preview: everything works, 
 ## Connect Firebase (about 10 minutes, free plan)
 
 1. Go to console.firebase.google.com and create a project.
-2. **Authentication > Sign-in method**: enable Google. GitHub is optional; it needs an OAuth app from GitHub's developer settings. If you skip it, remove the GitHub button in `src/main.js`.
-3. **Authentication > Settings > Authorized domains**: add `desertdevs.ae`.
+2. **Authentication > Sign-in method**: enable Google.
+3. **Authentication > Settings > Authorized domains**: add `desertdevs.ae`, and `localhost` for testing.
 4. **Firestore Database**: create one in production mode. Choose a region close to the UAE, such as `me-central1`.
 5. **Firestore > Rules**: paste all of `firestore.rules` and publish.
 6. **Project settings > Your apps > Web**: register an app and copy `apiKey`, `authDomain`, `projectId` and `appId` into `config.json`. These values are meant to be public. The rules protect the data.
