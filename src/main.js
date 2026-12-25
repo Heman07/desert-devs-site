@@ -8,6 +8,7 @@ import { openStore, safeUrl, TIP_HOSTS } from './store.js';
 import challengesData from '../data/challenges.json';
 import eventsData from '../data/events.json';
 import newsData from '../data/news.json';
+import videosData from '../data/videos.json';
 
 const WA = 'https://chat.whatsapp.com/Ll0UDRSw3mG0zOPTD2HfLL';
 const SOCIAL = [['WhatsApp', WA], ['LinkedIn', 'https://www.linkedin.com/groups/22181000'], ['Instagram', 'https://www.instagram.com/desertdevs7/'], ['TikTok', 'https://www.tiktok.com/@desertdevs7'], ['X', 'https://x.com/desertdevs7']];
@@ -121,13 +122,14 @@ function openPost(id) {
   const first = posts.find(p => p.id === id); if (!first) return;
   dialog(first.type === 'learn' ? 'Learning request' : first.type === 'collab' ? 'Team request' : 'Project', (b, close) => {
     const top = h('div', { class: 'post' }), rep = h('div', { class: 'thread' }), tools = h('div', { class: 'post-tools' });
-    let replies = [];
+    let replies = []; const film = clipOf(first) && clip(clipOf(first), true);
     const draw = () => {
       const p = posts.find(x => x.id === id); if (!p) return close();
-      const own = S.user?.uid === p.uid, c = challenges.challenges.find(x => x.id === p.challengeId), url = safeUrl(p.url);
-      fill(top, byline(p), h('h3', { dir: 'auto' }, p.title), h('div', { class: 'prose', dir: 'auto' }, rich(p.body)), p.sample && h('pre', { class: 'sample' }, h('code', null, p.sample)), tagList(p.tags),
+      const own = S.user?.uid === p.uid, c = challenges.challenges.find(x => x.id === p.challengeId), url = safeUrl(p.url), playing = film && film.isConnected && !film.paused;
+      fill(top, byline(p), h('h3', { dir: 'auto' }, p.title), film, h('div', { class: 'prose', dir: 'auto' }, rich(p.body)), p.sample && h('pre', { class: 'sample' }, h('code', null, p.sample)), tagList(p.tags),
         c && h('p', { class: 'for' }, 'For ', h('a', { href: challengePage(c).path, onclick: close }, c.title)),
         url && h('a', { class: 'btn quiet', href: url, target: '_blank', rel: 'noopener nofollow ugc' }, 'Open project'));
+      if (playing) film.play().catch(() => {}); // redrawing the post moves the video, which pauses it
       fill(tools, p.type === 'project' && voteBtn(p),
         own && p.type === 'collab' && p.status === 'open' && h('button', { class: 'btn quiet', onclick: () => act(() => S.updatePost(id, { status: 'solved' }), 'Marked as team found') }, 'I found my team'),
         !p.example && !own && S.user && h('button', { class: 'link', onclick: () => report('posts/' + id) }, 'Report'),
@@ -330,7 +332,11 @@ function deadline(c) {
   if (c.closes) { const d = Math.ceil((new Date(c.closes) - Date.now()) / DAY); return d <= 0 ? h('span', { class: 'dl' }, 'Closed') : h('span', { class: 'dl' + (d <= 14 ? ' hot' : '') }, h('b', null, String(d)), d === 1 ? ' day left' : ' days left'); }
   return h('span', { class: 'dl' }, c.label || 'Open now');
 }
-const cover = p => h('span', { class: 'cover' }, poster(p.title), h('span', { class: 'cover-t', 'aria-hidden': 'true' }, p.title));
+// Projects with a clip in data/videos.json show it on their card and in full when opened. Clips are matched by the project link.
+const clipOf = p => p.type === 'project' && p.url && videosData.videos.find(v => p.url.replace(/\/+$/, '') === v.url);
+const clipSeen = 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(({ isIntersecting: on, target: v }) => { if (on) v.play().catch(() => {}); else { v.pause(); if (!v.isConnected) clipSeen.unobserve(v); } }), { threshold: .4 });
+const clip = (c, full) => { const v = h('video', { class: full ? 'clip-full' : 'clip', src: c.video, poster: c.poster, preload: 'none', playsinline: '', loop: '', width: 1280, height: 720 }); v.muted = true; if (full) { v.controls = true; v.setAttribute('aria-label', c.alt); } else { v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; } if (!calm && clipSeen) clipSeen.observe(v); return v; };
+const cover = p => { const c = clipOf(p); return h('span', { class: 'cover' }, c ? clip(c) : [poster(p.title), h('span', { class: 'cover-t', 'aria-hidden': 'true' }, p.title)]); };
 const shot = p => h('article', { class: 'shot tilt' }, h('button', { class: 'shot-open', onclick: () => openPost(p.id), 'aria-label': `Open ${p.title}` }, cover(p)), h('div', { class: 'shot-b' }, h('div', null, h('h3', { dir: 'auto' }, p.title), h('p', { dir: 'auto' }, p.body)), voteBtn(p)), h('footer', null, byline(p), tagList(p.tags)));
 function segment(opts, val, cb) { const el = h('div', { class: 'seg', role: 'group' }); const draw = () => fill(el, opts.map(([v, l]) => h('button', { 'aria-pressed': String(v === val), onclick: () => { val = v; draw(); cb(v); } }, l))); draw(); return el; }
 

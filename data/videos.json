@@ -1,0 +1,10 @@
+{
+  "videos": [
+    {
+      "url": "https://yalla-parcel.web.app",
+      "video": "/assets/video/yalla-parcel.mp4",
+      "poster": "/assets/video/yalla-parcel.jpg",
+      "alt": "Gameplay of Yalla Parcel: a scooter racing rivals through 3D Dubai streets to deliver a parcel"
+    }
+  ]
+}

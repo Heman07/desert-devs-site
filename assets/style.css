@@ -102,6 +102,7 @@ body.past .top,body:not([data-page=home]) .top{background:var(--bg)}
 .big-shot{will-change:transform}.big-shot>button{display:block;width:100%}
 .cover{position:relative;display:block;aspect-ratio:96/59;overflow:hidden;border-radius:12px;border:1px solid rgba(255,138,61,.4);background:#1a1512}
 .poster{width:100%;height:100%;display:block;image-rendering:pixelated;transition:transform .7s var(--ease)}button:hover>.cover .poster{transform:scale(1.06)}
+.clip{width:100%;height:100%;display:block;object-fit:cover;transition:transform .7s var(--ease)}button:hover>.cover .clip{transform:scale(1.04)}.clip-full{width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:12px;background:#000;margin:0 0 16px}
 .cover{container-type:inline-size}.cover-t{position:absolute;left:5%;right:5%;top:7%;font-weight:700;font-size:clamp(15px,9.4cqw,74px);line-height:.92;letter-spacing:-.05em;text-transform:uppercase;color:#fff6ea;text-shadow:.05em .05em 0 rgba(0,0,0,.6);max-height:3.7em;overflow:hidden}
 .big-shot footer{display:flex;justify-content:space-between;align-items:center;padding-top:14px}
 .car-nav{display:flex;justify-content:center;align-items:center;gap:16px}
