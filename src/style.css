@@ -217,3 +217,4 @@ body[data-page=chat] #main{padding-bottom:0}body[data-page=chat] .foot{display:n
 .foot .insta{gap:10px;color:var(--accent);font-weight:600;margin-top:12px;min-height:44px}.rows .row strong{display:block}
 .page-head h1{text-wrap:balance}.static-nav{position:static}
 @media(max-width:990px){.qa{grid-template-columns:minmax(0,1fr)}}
+.room-t p a,.dlg-body small a{color:var(--accent)}

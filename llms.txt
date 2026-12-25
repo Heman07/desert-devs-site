@@ -13,6 +13,7 @@
 - [UAE builders](https://desertdevs.ae/builders/): Find developers in Dubai, Abu Dhabi, Sharjah and every emirate by skill or location. Add your own profile so teammates can find you.
 - [About Desert Devs](https://desertdevs.ae/about/): What Desert Devs is, who can join, what it costs and how to take part in the UAE developer community, online and in person.
 - [Help us improve](https://desertdevs.ae/feedback/): Tell Desert Devs what to fix, add or keep. It goes straight to the team, and you don’t need an account.
+- [Community rules](https://desertdevs.ae/rules/): The rules for posting, chatting and asking for help in the Desert Devs community: be respectful, no spam, protect privacy and follow UAE law.
 - [Privacy](https://desertdevs.ae/privacy/): What Desert Devs stores when you sign in, post, register for an event or send feedback, who can see it and how to have it deleted.
 
 ## Hackathons and challenges open to UAE developers (checked 2026-12-24)

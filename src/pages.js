@@ -12,6 +12,7 @@ export const PAGES = {
   builders: { path: '/builders/', nav: 'Builders', title: 'Find Developers in Dubai & the UAE | Desert Devs', h1: 'UAE builders', desc: 'Find developers in Dubai, Abu Dhabi, Sharjah and every emirate by skill or location. Add your own profile so teammates can find you.', sub: 'Find someone by what they know or where they are.' },
   about: { path: '/about/', title: 'About Desert Devs, the UAE Developer Community', h1: 'About Desert Devs', desc: 'What Desert Devs is, who can join, what it costs and how to take part in the UAE developer community, online and in person.', sub: 'Desert Devs is a free community for people who build software in the UAE.' },
   feedback: { path: '/feedback/', title: 'Send Feedback | Desert Devs', h1: 'Help us improve', desc: 'Tell Desert Devs what to fix, add or keep. It goes straight to the team, and you don\u2019t need an account.', sub: 'Tell us what to fix, what to add or what to keep. You don\u2019t need an account.' },
+  rules: { path: '/rules/', title: 'Community Rules | Desert Devs', h1: 'Community rules', desc: 'The rules for posting, chatting and asking for help in the Desert Devs community: be respectful, no spam, protect privacy and follow UAE law.', sub: 'Eight short rules for posts, replies and chat.' },
   privacy: { path: '/privacy/', title: 'Privacy | Desert Devs', h1: 'Privacy', desc: 'What Desert Devs stores when you sign in, post, register for an event or send feedback, who can see it and how to have it deleted.', sub: 'What we store, who can see it and how to have it deleted.' },
 };
 export const ABOUT = [
@@ -22,6 +23,17 @@ export const ABOUT = [
   ['How do I find a hackathon team in the UAE?', 'Open the Challenges page, pick a competition and post what you need and what you bring. People who want in reply to your request.'],
   ['Do you run meetups and hackathons?', 'The first Desert Devs meetup and hackathon are being planned. Register your interest on the Events page and we\u2019ll email you when the date is set.'],
   ['Do you post jobs?', 'We share openings from other companies. Desert Devs isn\u2019t hiring and never asks for your CV. Apply through the company\u2019s own post.'],
+];
+export const RULES = [
+  ['Be respectful', 'No insults, harassment or discrimination.'],
+  ['No spam', 'Share your own projects in Showcase, not repeatedly in Chat.'],
+  ['Ask well', 'Say what you tried and add a sample, so people can help.'],
+  ['Share only what\u2019s yours to share', 'No pirated content, and no client or employer code.'],
+  ['Protect privacy', 'Don\u2019t post passwords, API keys or anyone\u2019s personal details.'],
+  ['Jobs are welcome in Careers', 'Name the company and link to the original post. Never ask anyone to pay to apply.'],
+  ['Coffee tips are optional', 'Never demand money for help.'],
+  ['Follow UAE law', 'Keep illegal, hateful and adult content out.'],
+  ['If someone breaks a rule', 'Report the post or message. We may remove it, and repeat offenders can lose access.'],
 ];
 export const PRIVACY = [
   ['When you sign in', 'Google gives us your name, email address and a user ID. Your name and the profile you write are public. Other members can\u2019t see your email address.'],

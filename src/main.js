@@ -3,7 +3,7 @@ import { EMIRATES } from './places.js';
 import { avatar, poster } from './pix.js';
 import { calm, lenis, onTick, scrollTo, jump, decode, watchDecodes, throughTube } from './motion.js';
 import { homeView } from './home.js';
-import { PAGES, ABOUT, PRIVACY, EMAIL, SITE, challengePage, pathOf } from './pages.js';
+import { PAGES, ABOUT, PRIVACY, RULES, EMAIL, SITE, challengePage, pathOf } from './pages.js';
 import { openStore, safeUrl, TIP_HOSTS } from './store.js';
 import challengesData from '../data/challenges.json';
 import eventsData from '../data/events.json';
@@ -67,7 +67,7 @@ function signIn(then) {
     };
     add2(b, h('p', null, 'You can read everything without an account. Sign in when you want to post, reply or chat.'),
       h('div', { class: 'signin' }, h('button', { class: 'btn', onclick: go('google') }, 'Continue with Google')), err,
-      h('small', null, 'Other members see your name and whatever you add to your profile. Your email stays private.'));
+      h('small', null, 'Other members see your name and whatever you add to your profile. Your email stays private. Please follow the ', h('a', { href: '/rules/', onclick: close }, 'community rules'), '.'));
   }, 'narrow');
 }
 const add2 = (el, ...k) => el.append(...k.filter(Boolean));
@@ -251,7 +251,7 @@ const views = {
     const log = h('div', { class: 'log', role: 'log', tabindex: '0', 'aria-label': 'Messages' }), title = h('div', { class: 'room-t' }), rooms = h('nav', { class: 'rooms', 'aria-label': 'Rooms' });
     const open = r => {
       room = r; local.set('dd-room', r); off?.(); const R = ROOMS.find(x => x[0] === r);
-      fill(title, h('h1', null, R[1]), h('p', null, R[2]));
+      fill(title, h('h1', null, R[1]), h('p', null, R[2], '. ', h('a', { href: '/rules/' }, 'Community rules')));
       fill(rooms, ROOMS.map(x => h('button', { 'aria-current': x[0] === r ? 'true' : null, onclick: () => open(x[0]) }, x[1])));
       fill(log, h('p', { class: 'empty' }, 'Loading messages'));
       let first = true;
@@ -291,6 +291,7 @@ const views = {
   },
 
   about: () => h('div', { class: 'wrap' }, head(PAGES.about.h1, PAGES.about.sub, h('button', { class: 'btn', onclick: () => (S.user ? go('chat') : signIn(() => profile())) }, 'Join the community'), extLink(SOCIAL[2][1], 'Follow on Instagram', 'btn quiet')), prose(ABOUT)),
+  rules: () => h('div', { class: 'wrap' }, head(PAGES.rules.h1, PAGES.rules.sub), prose(RULES)),
   privacy: () => h('div', { class: 'wrap' }, head(PAGES.privacy.h1, PAGES.privacy.sub), prose(PRIVACY)),
   missing: () => h('div', { class: 'wrap' }, head('Page not found', 'The link may be old, or the page may have moved.', h('a', { class: 'btn', href: '/' }, 'Go to the home page'), h('a', { class: 'btn quiet', href: '/events/' }, 'See events'))),
   feedback() {
@@ -376,7 +377,7 @@ function shell() {
   const foot = h('footer', { class: 'foot' }, h('div', { class: 'wrap' },
     h('div', null, h('strong', null, 'Desert Devs'), h('p', null, 'The developer community for the UAE.'), extLink(SOCIAL[2][1], [icon('insta'), '@desertdevs7 on Instagram'], 'insta'), h('p', null, h('a', { href: '/feedback/' }, 'Send feedback'))),
     h('ul', null, SOCIAL.map(([n, u]) => h('li', null, extLink(u, n)))),
-    h('ul', null, NAV.map(([r, n]) => h('li', null, h('a', { href: pathOf(r) }, n))), [['about', 'About'], ['feedback', 'Feedback'], ['privacy', 'Privacy']].map(([r, n]) => h('li', null, h('a', { href: pathOf(r) }, n))))));
+    h('ul', null, NAV.map(([r, n]) => h('li', null, h('a', { href: pathOf(r) }, n))), [['about', 'About'], ['rules', 'Rules'], ['feedback', 'Feedback'], ['privacy', 'Privacy']].map(([r, n]) => h('li', null, h('a', { href: pathOf(r) }, n))))));
   const app = document.getElementById('app'); app.textContent = '';
   app.append(h('a', { class: 'skip', href: '#main', onclick: e => { e.preventDefault(); main.focus(); } }, 'Skip to content'), h('header', { class: 'top' }, h('a', { class: 'brand', href: '/' }, h('img', { src: LOGO, alt: '', width: 34, height: 34 }), h('b', null, 'Desert Devs'), h('small', null, 'The UAE\u2019s', h('br'), 'developer community')), nav, acct), banner, main, foot, tabs);
 }
@@ -397,7 +398,7 @@ function render() {
   document.body.dataset.page = v;
   const link = ([k, n, i]) => h('a', { href: pathOf(k), 'aria-current': k === v ? 'page' : null }, icon(i), h('span', null, n));
   fill(nav, NAV.map(link));
-  fill(tabs, [['home', 'Home', 'home'], NAV[0], NAV[3], NAV[4]].map(link), h('button', { 'aria-current': ['events', 'showcase', 'news', 'builders', 'about', 'feedback'].includes(v) ? 'page' : null, onclick: () => dialog('More', (b, close) => { b.append(h('div', { class: 'more' }, [NAV[1], NAV[2], NAV[5], NAV[6]].map(n => { const a = link(n); a.addEventListener('click', close); return a; }), [['about', 'About'], ['feedback', 'Send feedback']].map(([r, n]) => h('a', { href: pathOf(r), onclick: close }, icon(r === 'about' ? 'people' : 'chat'), n)), extLink(SOCIAL[2][1], [icon('insta'), 'Instagram']), extLink(WA, [icon('reply'), 'WhatsApp group']))); }, 'narrow') }, icon('menu'), h('span', null, 'More')));
+  fill(tabs, [['home', 'Home', 'home'], NAV[0], NAV[3], NAV[4]].map(link), h('button', { 'aria-current': ['events', 'showcase', 'news', 'builders', 'about', 'rules', 'feedback'].includes(v) ? 'page' : null, onclick: () => dialog('More', (b, close) => { b.append(h('div', { class: 'more' }, [NAV[1], NAV[2], NAV[5], NAV[6]].map(n => { const a = link(n); a.addEventListener('click', close); return a; }), [['about', 'About'], ['rules', 'Community rules'], ['feedback', 'Send feedback']].map(([r, n]) => h('a', { href: pathOf(r), onclick: close }, icon(r === 'about' ? 'people' : 'chat'), n)), extLink(SOCIAL[2][1], [icon('insta'), 'Instagram']), extLink(WA, [icon('reply'), 'WhatsApp group']))); }, 'narrow') }, icon('menu'), h('span', null, 'More')));
   fill(main, views[v](id)); jump(); if (v !== 'chat') pageOff.push(watchDecodes(main));
   const c = id && challenges.challenges.find(x => x.id === id);
   if (v === 'missing' || (id && !c)) document.title = 'Page not found | Desert Devs'; else setMeta(c ? challengePage(c) : PAGES[v]);

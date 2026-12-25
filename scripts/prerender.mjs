@@ -2,7 +2,7 @@
 // Run after changing data or copy: node scripts/prerender.mjs. The app takes over the page once it loads.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { SITE, EMAIL, PAGES, ABOUT, PRIVACY, challengePage } from '../src/pages.js';
+import { SITE, EMAIL, PAGES, ABOUT, PRIVACY, RULES, challengePage } from '../src/pages.js';
 const json = async f => JSON.parse(await readFile(f, 'utf8'));
 const [{ challenges, checked }, events, news] = await Promise.all(['data/challenges.json', 'data/events.json', 'data/news.json'].map(json));
 const ver = async f => createHash('sha256').update(await readFile(f)).digest('hex').slice(0, 10);
@@ -42,6 +42,7 @@ const BODY = {
   builders: () => wrap(head(PAGES.builders), loading('Loading builders')),
   about: () => wrap(head(PAGES.about, `<div class="actions">${ext(WA, 'Join on WhatsApp', 'btn')}${ext(IG, 'Follow on Instagram', 'btn quiet')}</div>`), qa(ABOUT)),
   feedback: () => wrap(head(PAGES.feedback), `<p class="lead">You can also write to <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`),
+  rules: () => wrap(head(PAGES.rules), qa(RULES)),
   privacy: () => wrap(head(PAGES.privacy), qa(PRIVACY)),
 };
 
@@ -59,7 +60,7 @@ const LD = {
 /* ---------- document ---------- */
 const boot = `<div class="loader" id="boot" role="status" aria-label="Loading"><div><p><strong>Desert Devs</strong><b>0%</b></p><div class="bars">${'<i></i>'.repeat(25)}</div><p class="dim">Warming up the screen</p></div></div>
 <noscript><style>#boot{display:none}</style></noscript><script>if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('boot').remove();else setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},9000)</script>`;
-const foot = `<footer class="foot"><div class="wrap"><div><strong>Desert Devs</strong><p>The developer community for the UAE.</p>${ext(IG, '@desertdevs7 on Instagram', 'insta')}<p>${a('/feedback/', 'Send feedback')}</p></div><ul>${SOCIAL.map(([n, u]) => `<li>${ext(u, n)}</li>`).join('')}</ul><ul>${[...NAV.map(p => [p.path, p.nav]), ['/about/', 'About'], ['/feedback/', 'Feedback'], ['/privacy/', 'Privacy']].map(([p, t]) => `<li>${a(p, t)}</li>`).join('')}</ul></div></footer>`;
+const foot = `<footer class="foot"><div class="wrap"><div><strong>Desert Devs</strong><p>The developer community for the UAE.</p>${ext(IG, '@desertdevs7 on Instagram', 'insta')}<p>${a('/feedback/', 'Send feedback')}</p></div><ul>${SOCIAL.map(([n, u]) => `<li>${ext(u, n)}</li>`).join('')}</ul><ul>${[...NAV.map(p => [p.path, p.nav]), ['/about/', 'About'], ['/rules/', 'Rules'], ['/feedback/', 'Feedback'], ['/privacy/', 'Privacy']].map(([p, t]) => `<li>${a(p, t)}</li>`).join('')}</ul></div></footer>`;
 function page(key, p, body, ld = [], opt = {}) {
   const url = SITE + p.path, graph = opt.noindex ? [] : ld;
   return `<!doctype html>
