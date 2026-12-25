@@ -16,7 +16,7 @@ export function safeUrl(u, hosts) {
 }
 
 export async function openStore(config) {
-  return config?.firebase?.projectId ? firebaseStore(config.firebase) : localStore();
+  return config?.firebase?.projectId ? firebaseStore(config.firebase, config.feedbackTo, config.adminEmail) : localStore();
 }
 
 /* ---------- preview ---------- */
@@ -70,12 +70,15 @@ function localStore() {
     async counts() { const c = {}; Object.values(db.users).forEach(u => { if (u.emirate) c[u.emirate] = (c[u.emirate] || 0) + 1; }); return c; },
     async report() { },
     async register(r) { (db.regs ||= []).push({ ...r, id: id(), createdAt: now() }); save(); },
+    async feedback(f) { (db.feedback ||= []).push({ ...f, id: id(), createdAt: now() }); save(); },
+    async inbox(n) { return db[n] || []; },
+    async removeInbox(n, i) { db[n] = (db[n] || []).filter(x => x.id !== i); save(); },
     async registrations(e) { return (db.regs || []).filter(r => r.eventId === e); },
   };
 }
 
 /* ---------- live ---------- */
-async function firebaseStore(cfg) {
+async function firebaseStore(cfg, feedbackTo, adminEmail) {
   const [{ initializeApp }, A, F] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')]);
   const app = initializeApp(cfg);
   const auth = A.getAuth(app);
@@ -96,7 +99,7 @@ async function firebaseStore(cfg) {
         await F.setDoc(ref, { name: (a.displayName || 'New builder').slice(0, 40), skills: [], emirate: '', bio: '', createdAt: stamp() });
         s = await F.getDoc(ref);
       }
-      const admin = await F.getDoc(F.doc(db, 'admins', a.uid)).then(x => x.exists(), () => false);
+      const admin = (a.emailVerified && !!adminEmail && a.email === adminEmail) || await F.getDoc(F.doc(db, 'admins', a.uid)).then(x => x.exists(), () => false);
       user = { ...row(s), uid: a.uid, admin };
     } catch (e) { console.error(e); user = { uid: a.uid, name: a.displayName || 'New builder', skills: [] }; }
     tell();
@@ -134,6 +137,18 @@ async function firebaseStore(cfg) {
     },
     register: r => F.addDoc(F.collection(db, 'registrations'), { ...r, createdAt: stamp() }),
     registrations: async e => (await F.getDocs(F.query(F.collection(db, 'registrations'), F.where('eventId', '==', e)))).docs.map(row),
+    /* Saved for the admin inbox, and copied to the community email. One of the two is enough to count as sent. */
+    async feedback(f) {
+      const mail = async () => {
+        if (!feedbackTo) throw new Error('No feedback address');
+        const r = await fetch('https://formsubmit.co/ajax/' + feedbackTo, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ _subject: `Desert Devs feedback: ${f.kind}`, _template: 'table', _captcha: 'false', type: f.kind, message: f.text, page: f.page, ...(f.email ? { email: f.email } : {}) }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok || String(j.success) !== 'true') throw new Error('Feedback email: ' + (j.message || r.status));
+      };
+      const res = await Promise.allSettled([F.addDoc(F.collection(db, 'feedback'), { ...f, createdAt: stamp() }), mail()]);
+      res.forEach(x => x.reason && console.warn(x.reason)); if (res.every(x => x.status === 'rejected')) throw res[0].reason;
+    },
+    inbox: async n => (await F.getDocs(F.query(F.collection(db, n), F.orderBy('createdAt', 'desc'), F.limit(100)))).docs.map(row),
+    removeInbox: (n, i) => F.deleteDoc(F.doc(db, n, i)),
     report: (path, why) => F.addDoc(F.collection(db, 'reports'), { path, why, uid: user.uid, createdAt: stamp() }),
   };
 }

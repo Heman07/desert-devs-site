@@ -11,7 +11,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) 
 let file;
 export function loadModel(onProgress) {
   return file ||= (async () => {
-    const r = await fetch('assets/pc.glb'); if (!r.ok) throw new Error('model ' + r.status);
+    const r = await fetch('/assets/pc.glb'); if (!r.ok) throw new Error('model ' + r.status);
     const size = +r.headers.get('content-length') || 1187504, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProgress?.(Math.min(1, got / size)); }
     return new Blob(parts).arrayBuffer();

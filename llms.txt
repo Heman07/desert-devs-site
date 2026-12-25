@@ -1,0 +1,58 @@
+# Desert Devs
+
+> Desert Devs is a free developer community in the UAE. Find hackathon teammates, get help with code, show your projects and join meetups in Dubai and beyond.
+
+## Pages
+
+- [UAE hackathons and challenges](https://desertdevs.ae/challenges/): Hackathons and AI challenges you can enter from the UAE, with prizes, deadlines, costs and who can apply. Find teammates in Dubai, Abu Dhabi and Sharjah.
+- [Meetups and hackathons](https://desertdevs.ae/events/): Upcoming tech events in Dubai, Abu Dhabi and Sharjah for 2027, plus Desert Devs meetups and hackathons. Register in a minute, no account needed.
+- [Showcase](https://desertdevs.ae/showcase/): Apps, tools and side projects by developers in the UAE. Vote for the ones you like, give feedback and publish your own build.
+- [Learn from each other](https://desertdevs.ae/learn/): Stuck on code? Post what you want to learn with a sample, and a developer in the UAE who knows it can help. Free, and you can say thanks with a coffee.
+- [Developer chat](https://desertdevs.ae/chat/): Free chat rooms for developers in the UAE: general, hackathons, AI, mobile, web and careers. Read without an account, sign in with Google to post.
+- [UAE tech news](https://desertdevs.ae/news/): UAE technology, AI and startup headlines from local and regional sources, refreshed through the day, plus the national tech targets worth building towards.
+- [UAE builders](https://desertdevs.ae/builders/): Find developers in Dubai, Abu Dhabi, Sharjah and every emirate by skill or location. Add your own profile so teammates can find you.
+- [About Desert Devs](https://desertdevs.ae/about/): What Desert Devs is, who can join, what it costs and how to take part in the UAE developer community, online and in person.
+- [Help us improve](https://desertdevs.ae/feedback/): Tell Desert Devs what to fix, add or keep. It goes straight to the team, and you don’t need an account.
+- [Privacy](https://desertdevs.ae/privacy/): What Desert Devs stores when you sign in, post, register for an event or send feedback, who can see it and how to have it deleted.
+
+## Hackathons and challenges open to UAE developers (checked 2026-12-24)
+
+- [Create AI Agents Championship](https://desertdevs.ae/challenges/create-ai-agents/): by Dubai Chamber of Digital Economy. USD 150,000 grant for each of four category winners. Registration closes in January 2027. The exact day isn't published, so enter early. Cost: Free.
+- [EduHackAI Cohort 05](https://desertdevs.ae/challenges/eduhackai-05/): by Sahaba Club. No cash prize listed. Starts 17 January 2027 at 8 pm. 60 seats in total. Cost: AED 1,000.
+- [UAE InnovAIte 2027](https://desertdevs.ae/challenges/innovaite-2027/): with the UAE AI Office and National Program for Coders. AED 50,000+ prize pool. Registration opens soon. Dates to be announced. Cost: Free.
+
+## Upcoming UAE tech events (checked 2026-12-25)
+
+- Mobile Developers Week, Abu Dhabi, 12 January 2027 to 14 January 2027
+- BlockDown Festival Dubai, Dubai, 26 January 2027 to 27 January 2027
+- Sharjah Entrepreneurship Festival, Sharjah, 30 January 2027 to 31 January 2027
+- ICADS 2027, Dubai, 1 February 2027 to 3 February 2027
+- Step Dubai, Dubai, 3 February 2027 to 4 February 2027
+- FinNext Conference Dubai, Dubai, 6 February 2027
+- Enterprise Private AI UAE, Dubai, 17 March 2027 to 18 March 2027
+- DDX Dubai, Dubai, 19 March 2027 to 21 March 2027
+- TOKEN2049 Dubai, Dubai, 21 April 2027 to 22 April 2027
+- GISEC Global, Dubai, 4 May 2027 to 6 May 2027
+
+## Common questions
+
+### What is Desert Devs?
+A developer community based in the UAE. Members find hackathon teammates, help each other learn, show what they’ve built and meet in person. It covers all seven emirates: Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah and Fujairah.
+
+### Who can join?
+Anyone who builds software or wants to start. Mobile, web, AI, data, games, design and product are all welcome, at any level and with any stack. Students are welcome too.
+
+### How much does it cost?
+Nothing. Joining, posting, chatting and registering for Desert Devs events here is free. If an event of ours ever has an entry fee, its page will say so. If someone solves your problem you can buy them a coffee, but that’s between the two of you.
+
+### How do I join?
+Select Sign in and continue with Google. You can also join the WhatsApp group, or follow @desertdevs7 on Instagram, TikTok and X. You can read everything here and register for events without an account.
+
+### How do I find a hackathon team in the UAE?
+Open the Challenges page, pick a competition and post what you need and what you bring. People who want in reply to your request.
+
+### Do you run meetups and hackathons?
+The first Desert Devs meetup and hackathon are being planned. Register your interest on the Events page and we’ll email you when the date is set.
+
+### Do you post jobs?
+We share openings from other companies. Desert Devs isn’t hiring and never asks for your CV. Apply through the company’s own post.

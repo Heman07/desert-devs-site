@@ -17,6 +17,7 @@ export function add(el, kids) {
 export const fill = (el, ...kids) => { el.replaceChildren(); return add(el, kids); };
 
 const PATHS = {
+  insta: 'M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM16.6 7.4h.01',
   home: 'M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z', flag: 'M6 21V4h11l-2.5 4L17 12H6', cal: 'M5 6h14v14H5zM5 10.5h14M9 3.5V7M15 3.5V7',
   grid: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z', learn: 'M3 9.5 12 5l9 4.5-9 4.5zM7 12v4.5c3 2.3 7 2.3 10 0V12', chat: 'M4 5h16v11H11l-4.5 4v-4H4z',
   news: 'M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h4', people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6M16 4.5a3.3 3.3 0 0 1 0 6.3M18 14.4c2 .8 3.2 2.7 3.5 5.6',

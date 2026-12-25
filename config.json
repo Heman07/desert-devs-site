@@ -4,5 +4,7 @@
     "authDomain": "desert-devs.firebaseapp.com",
     "projectId": "desert-devs",
     "appId": "1:942753151298:web:6b144c3f038568a60f30db"
-  }
+  },
+  "feedbackTo": "desertdevs7@gmail.com",
+  "adminEmail": "desertdevs7@gmail.com"
 }

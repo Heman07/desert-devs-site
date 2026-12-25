@@ -3,6 +3,7 @@ import { EMIRATES } from './places.js';
 import { avatar, poster } from './pix.js';
 import { calm, lenis, onTick, scrollTo, jump, decode, watchDecodes, throughTube } from './motion.js';
 import { homeView } from './home.js';
+import { PAGES, ABOUT, PRIVACY, EMAIL, SITE, challengePage, pathOf } from './pages.js';
 import { openStore, safeUrl, TIP_HOSTS } from './store.js';
 import challengesData from '../data/challenges.json';
 import eventsData from '../data/events.json';
@@ -125,7 +126,7 @@ function openPost(id) {
       const p = posts.find(x => x.id === id); if (!p) return close();
       const own = S.user?.uid === p.uid, c = challenges.challenges.find(x => x.id === p.challengeId), url = safeUrl(p.url);
       fill(top, byline(p), h('h3', { dir: 'auto' }, p.title), h('div', { class: 'prose', dir: 'auto' }, rich(p.body)), p.sample && h('pre', { class: 'sample' }, h('code', null, p.sample)), tagList(p.tags),
-        c && h('p', { class: 'for' }, 'For ', h('a', { href: '#challenges', onclick: close }, c.title)),
+        c && h('p', { class: 'for' }, 'For ', h('a', { href: challengePage(c).path, onclick: close }, c.title)),
         url && h('a', { class: 'btn quiet', href: url, target: '_blank', rel: 'noopener nofollow ugc' }, 'Open project'));
       fill(tools, p.type === 'project' && voteBtn(p),
         own && p.type === 'collab' && p.status === 'open' && h('button', { class: 'btn quiet', onclick: () => act(() => S.updatePost(id, { status: 'solved' }), 'Marked as team found') }, 'I found my team'),
@@ -185,8 +186,8 @@ function newPost(type, extra = {}) {
 /* ---------- pages ---------- */
 const head = (title, sub, ...actions) => {
   const canvas = h('canvas', { 'aria-hidden': 'true' });
-  const el = h('header', { class: 'page-head' }, h('div', { class: 'ph-copy' }, h('h1', { 'data-d': 26 }, title), h('p', null, sub), actions.length ? h('div', { class: 'actions' }, actions) : null), h('div', { class: 'ph-pc' }, canvas));
-  let pc, gone; const mode = document.body.dataset.page;
+  const el = h('header', { class: 'page-head' }, h('div', { class: 'ph-copy' }, h('h1', { 'data-d': 26 }, title), sub && h('p', null, sub), actions.length ? h('div', { class: 'actions' }, actions) : null), h('div', { class: 'ph-pc' }, canvas));
+  let pc, gone; const page = document.body.dataset.page, mode = ['challenges', 'events', 'showcase', 'learn', 'news', 'builders'].includes(page) ? page : page === 'feedback' ? 'chat' : 'logo';
   import('./pc.js').then(({ createPC }) => {
     if (gone) return; pc = createPC(canvas, { mode, reduced: calm, onReady: ok => ok && canvas.classList.add('on') }); if (!pc) return;
     const io = new IntersectionObserver(([e]) => (e.isIntersecting ? pc.start() : pc.stop())); io.observe(el);
@@ -200,26 +201,28 @@ const head = (title, sub, ...actions) => {
 const views = {
   home: () => homeView(ctx),
 
-  challenges() {
-    return h('div', { class: 'wrap' }, head('Challenges', 'Competitions you can enter from the UAE. Read the details, then leave a request if you want teammates.', h('button', { class: 'btn', onclick: need(() => newPost('collab')) }, 'Find a teammate')),
-      h('div', { class: 'chal' }, challenges.challenges.map(c => {
+  challenges(id) {
+    const one = id && challenges.challenges.find(c => c.id === id); if (id && !one) return views.missing();
+    const teamBtn = h('button', { class: 'btn', onclick: need(() => newPost('collab', one ? { challengeId: one.id } : {})) }, 'Find a teammate');
+    return h('div', { class: 'wrap' }, one ? head(one.title, one.summary, teamBtn, h('a', { class: 'btn quiet', href: '/challenges/' }, 'All challenges')) : head(PAGES.challenges.h1, PAGES.challenges.sub, teamBtn),
+      h('div', { class: 'chal' }, (one ? [one] : challenges.challenges).map(c => {
         const box = h('form', { class: 'ask', onsubmit: e => { e.preventDefault(); const t = box.elements.t, v = t.value.trim(); if (!v) return t.focus(); need(() => act(async () => { await S.addPost({ type: 'collab', title: `Team for ${c.title}`.slice(0, 100), body: v, tags: [], challengeId: c.id }); t.value = ''; }, 'Request posted'))(); } },
           h('label', { for: 'ask-' + c.id }, 'Want to team up?'), h('textarea', { id: 'ask-' + c.id, name: 't', rows: '3', maxlength: '500', dir: 'auto', placeholder: 'I do mobile, looking for someone on the model side' }), h('button', { class: 'btn small', type: 'submit' }, 'Post request'));
-        return h('article', { class: 'ch', id: c.id }, h('div', { class: 'ch-main' }, h('div', { class: 'ch-top' }, h('p', { class: 'by' }, c.by), deadline(c)), h('h2', null, c.title), h('p', { class: 'lead' }, c.summary),
+        return h('article', { class: 'ch', id: c.id }, h('div', { class: 'ch-main' }, h('div', { class: 'ch-top' }, h('p', { class: 'by' }, c.by), deadline(c)), one ? h('h2', null, 'The details') : [h('h2', null, h('a', { href: challengePage(c).path }, c.title)), h('p', { class: 'lead' }, c.summary)],
           h('dl', null, [['Prize', c.prize], ['When', c.when], ['Who can enter', c.who], ['Where', c.where], ['Cost', c.cost], ['You\u2019ll need', c.needs]].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
           extLink(c.url, 'Go to the official page', 'btn quiet')),
           h('aside', null, box, live(h('div', { class: 'asks' }), () => { const l = of('collab').filter(p => p.challengeId === c.id && p.status === 'open'); return l.length ? [h('p', { class: 'asks-n' }, plural(l.length, 'person', 'people') + ' looking for a team'), l.slice(0, 4).map(p => h('button', { class: 'askrow', onclick: () => openPost(p.id) }, avatar(p.uid, 28), h('span', null, h('b', null, p.name, p.example && ' (example)'), h('span', { dir: 'auto' }, p.body))))] : null; })));
       })),
       h('p', { class: 'note' }, `Details checked on ${fmt(challenges.checked, { year: 'numeric' })}. Organisers can change dates, so confirm on the official page.`),
-      h('section', null, h('h2', { class: 'sec-t' }, 'All team requests'), live(h('div', { class: 'rows grid2' }), () => listState(of('collab'), row, 'No team requests yet. Post what you need and what you bring.'))));
+      one ? null : h('section', null, h('h2', { class: 'sec-t' }, 'All team requests'), live(h('div', { class: 'rows grid2' }), () => listState(of('collab'), row, 'No team requests yet. Post what you need and what you bring.'))));
   },
 
   events() {
-    return h('div', { class: 'wrap' }, head('Meetups and hackathons', 'Ours come first. Register without an account.'),
+    return h('div', { class: 'wrap' }, head(PAGES.events.h1, PAGES.events.sub),
       h('div', { class: 'evs' }, events.community.map(e => h('article', { class: 'ev ' + e.kind }, h('div', { class: 'ev-date' }, e.start ? dateBox(e) : h('strong', null, 'Date to be announced')), h('div', null, h('h2', null, e.title), h('p', { class: 'lead' }, e.summary), h('p', { class: 'meta' }, e.where, h('br'), `Entry: ${e.cost.toLowerCase()}`),
         e.registration !== 'closed' ? h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => register(e) }, e.registration === 'interest' ? 'Register interest' : 'Register'),
           live(h('span', null), () => S?.user?.admin ? h('button', { class: 'link', onclick: () => exportRegs(e) }, 'Download registrations') : null)) : h('p', { class: 'meta' }, 'Registration is closed'))))),
-      h('section', null, h('h2', { class: 'sec-t' }, 'Around the UAE'), h('ul', { class: 'evlist' }, upcoming().map(e => h('li', null, dateBox(e), h('div', null, h('strong', null, e.title), h('span', null, `${e.city}, ${range(e)}`)), h('div', { class: 'ev-links' }, h('a', { class: 'link', target: '_blank', rel: 'noopener', href: gcal(e) }, 'Add to calendar'), extLink(e.url, 'Details', 'link'))))),
+      h('section', null, h('h2', { class: 'sec-t' }, 'Tech events around the UAE'), h('ul', { class: 'evlist' }, upcoming().map(e => h('li', null, dateBox(e), h('div', null, h('strong', null, e.title), h('span', null, `${e.city}, ${range(e)}`)), h('div', { class: 'ev-links' }, h('a', { class: 'link', target: '_blank', rel: 'noopener', href: gcal(e) }, 'Add to calendar'), extLink(e.url, 'Details', 'link'))))),
         h('p', { class: 'note' }, 'Run by other organisers. Confirm dates and tickets with them.')));
   },
 
@@ -228,7 +231,7 @@ const views = {
     const seg = segment([['top', 'Most voted'], ['new', 'Newest'], ['week', 'Build of the week']], mode, v => { mode = v; draw(); });
     const draw = () => fill(out, listState(mode === 'new' ? of('project') : mode === 'week' ? ranked().filter(p => p.week === week.key) : ranked(), shot, mode === 'week' ? `Nobody has published ${build[0]} yet. You have until Monday.` : 'No projects yet. Publish yours, even if it\u2019s rough.'));
     listeners.add(draw); pageOff.push(() => listeners.delete(draw)); draw();
-    return h('div', { class: 'wrap' }, head('Showcase', 'Things people here built. Vote for what you like and tell the maker why.', h('button', { class: 'btn', onclick: need(() => newPost('project')) }, 'Show your project')), seg, out);
+    return h('div', { class: 'wrap' }, head(PAGES.showcase.h1, PAGES.showcase.sub, h('button', { class: 'btn', onclick: need(() => newPost('project')) }, 'Show your project')), seg, out);
   },
 
   learn() {
@@ -237,7 +240,7 @@ const views = {
     const find = h('input', { type: 'search', placeholder: 'Search topics', 'aria-label': 'Search topics', oninput: e => { q = e.target.value.toLowerCase(); draw(); } });
     const draw = () => fill(out, listState(of('learn').filter(p => p.status === mode && (p.title + p.body + p.tags.join(' ')).toLowerCase().includes(q)), row, q ? 'Nothing matches that search.' : mode === 'open' ? 'Nobody is waiting for help. Ask something you\u2019ve been putting off.' : 'Nothing solved yet.'));
     listeners.add(draw); pageOff.push(() => listeners.delete(draw)); draw();
-    return h('div', { class: 'wrap' }, head('Learn from each other', 'Say what you want to learn and add a sample. Someone who knows it will help.', h('button', { class: 'btn', onclick: need(() => newPost('learn')) }, 'Ask to learn')),
+    return h('div', { class: 'wrap' }, head(PAGES.learn.h1, PAGES.learn.sub, h('button', { class: 'btn', onclick: need(() => newPost('learn')) }, 'Ask to learn')),
       h('div', { class: 'learn' }, h('div', null, h('div', { class: 'bar' }, seg, find), out),
         h('aside', null, h('ol', { class: 'steps' }, [['Ask', 'Post the topic with a sample.'], ['Connect', 'A helper replies and you work it out together.'], ['Thank them', 'Mark the reply that helped, then buy a coffee if you like.']].map(([a, b]) => h('li', null, h('strong', null, a), h('span', null, b)))),
           h('h2', { class: 'sec-t' }, 'Top helpers'), live(h('ul', { class: 'helpers' }), () => { const m = {}; of('learn').forEach(p => { if (p.status === 'solved' && p.helperUid) (m[p.helperUid] ||= { n: 0, name: p.helperName }).n++; }); const l = Object.entries(m).sort((a, b) => b[1].n - a[1].n).slice(0, 5); return l.length ? l.map(([u, x]) => h('li', null, avatar(u, 32), h('span', null, x.name), h('b', null, plural(x.n, 'thank you', 'thank yous')))) : h('li', { class: 'empty' }, 'The first person to solve a request leads this list.'); }))));
@@ -271,7 +274,7 @@ const views = {
 
   news() {
     const [a, ...rest] = news.items;
-    return h('div', { class: 'wrap' }, head('UAE tech news', `Headlines from local and regional sources. Updated ${fmt(news.updated)}.`),
+    return h('div', { class: 'wrap' }, head(PAGES.news.h1, `${PAGES.news.sub} Updated ${fmt(news.updated)}.`),
       h('div', { class: 'newsgrid' }, h('div', null, h('article', { class: 'lead-news' }, h('span', { class: 'src' }, `${a.source}, ${fmt(a.date)}`), h('h2', null, extLink(a.url, a.title)), a.summary && h('p', null, a.summary)), h('ul', { class: 'newslist' }, rest.map(n => h('li', null, h('h3', null, extLink(n.url, n.title)), h('span', { class: 'src' }, `${n.source}, ${fmt(n.date)}`))))),
         h('aside', { class: 'vision' }, h('h2', null, 'Where the country is heading'), h('p', null, 'The targets worth building towards.'),
           h('ol', null, VISION.map(([w, n, t, u, s]) => h('li', null, h('span', { class: 'src' }, w), h('strong', null, n), h('p', null, t), extLink(u, s, 'link')))))));
@@ -284,13 +287,41 @@ const views = {
       fill(out, !all ? h('p', { class: 'empty' }, 'Loading builders') : l.length ? l.map(u => h('article', { class: 'person tilt' }, avatar(u.uid, 56), h('div', null, h('h3', null, u.name), u.emirate && h('p', { class: 'meta' }, u.emirate), u.bio && h('p', { dir: 'auto' }, u.bio), tagList(u.skills), safeUrl(u.link) && extLink(u.link, new URL(u.link).hostname.replace('www.', ''), 'link')))) : h('p', { class: 'empty' }, q ? 'Nobody matches that search.' : builderFilter ? `No builders in ${builderFilter} yet. Set your emirate and be the first.` : 'No builders yet. Add your profile and be the first.')); };
     const load = () => S.users().then(u => { all = u; draw(); }, e => { console.error(e); all = []; draw(); });
     load(); draw(); listeners.add(load); pageOff.push(() => { listeners.delete(load); builderFilter = ''; });
-    return h('div', { class: 'wrap' }, head('Builders', 'Find someone by what they know or where they are.', h('button', { class: 'btn', onclick: need(profile) }, 'Edit your profile')), h('div', { class: 'bar' }, sel, h('input', { type: 'search', placeholder: 'Search a skill or name', 'aria-label': 'Search a skill or name', oninput: e => { q = e.target.value.toLowerCase(); draw(); } })), out);
+    return h('div', { class: 'wrap' }, head(PAGES.builders.h1, PAGES.builders.sub, h('button', { class: 'btn', onclick: need(profile) }, 'Edit your profile')), h('div', { class: 'bar' }, sel, h('input', { type: 'search', placeholder: 'Search a skill or name', 'aria-label': 'Search a skill or name', oninput: e => { q = e.target.value.toLowerCase(); draw(); } })), out);
+  },
+
+  about: () => h('div', { class: 'wrap' }, head(PAGES.about.h1, PAGES.about.sub, h('button', { class: 'btn', onclick: () => (S.user ? go('chat') : signIn(() => profile())) }, 'Join the community'), extLink(SOCIAL[2][1], 'Follow on Instagram', 'btn quiet')), prose(ABOUT)),
+  privacy: () => h('div', { class: 'wrap' }, head(PAGES.privacy.h1, PAGES.privacy.sub), prose(PRIVACY)),
+  missing: () => h('div', { class: 'wrap' }, head('Page not found', 'The link may be old, or the page may have moved.', h('a', { class: 'btn', href: '/' }, 'Go to the home page'), h('a', { class: 'btn quiet', href: '/events/' }, 'See events'))),
+  feedback() {
+    const inbox = h('div', null);
+    const show = () => { if (!S.user?.admin || inbox.firstChild) return; inbox.append(adminList('Feedback inbox', 'feedback', f => [h('strong', null, f.kind), h('div', { class: 'prose', dir: 'auto' }, f.text), h('p', { class: 'meta' }, [f.email, f.page, ago(f.createdAt)].filter(Boolean).join(', '))]), adminList('Reported posts', 'reports', r => [h('strong', null, r.path), h('div', { class: 'prose', dir: 'auto' }, r.why), h('p', { class: 'meta' }, ago(r.createdAt))])); };
+    listeners.add(show); pageOff.push(() => listeners.delete(show)); show();
+    return h('div', { class: 'wrap' }, head(PAGES.feedback.h1, PAGES.feedback.sub), h('div', { class: 'fb-page' }, feedbackForm()), inbox);
   },
 };
-let builderFilter = '';
+const prose = l => h('div', { class: 'qa' }, l.map(([q, a]) => h('section', null, h('h2', null, q), h('p', null, a))));
+function feedbackForm() {
+  const box = h('div', { class: 'fb-form' });
+  const draw = () => fill(box, form([
+    { name: 'kind', label: 'What is it?', options: ['An idea', 'Something is broken', 'Something I like', 'Something else'], required: true, half: true },
+    { name: 'email', label: 'Your email', type: 'email', max: 120, ac: 'email', half: true, ph: 'If you\u2019d like a reply' },
+    { name: 'text', label: 'Your feedback', rows: 5, max: 1500, required: true },
+  ], 'Send feedback', async v => {
+    if (!v.email) delete v.email;
+    await S.feedback({ ...v, page: (lastPage || location.pathname).slice(0, 100) });
+    fill(box, h('div', { class: 'okay' }, h('h3', null, S.live ? 'Thank you. We got it.' : 'Preview feedback saved'), h('p', null, S.live ? 'It\u2019s on its way to the Desert Devs inbox.' : 'It stays in this browser and reaches nobody.'), h('button', { class: 'btn quiet', onclick: draw }, 'Send another')));
+  }));
+  draw(); return box;
+}
+function adminList(title, name, render) {
+  const out = h('div', { class: 'rows' }, h('p', { class: 'empty' }, 'Loading'));
+  const load = () => S.inbox(name).then(l => fill(out, l.length ? l.map(x => h('article', { class: 'row' }, render(x), h('button', { class: 'link', onclick: () => confirmDelete(async () => { await S.removeInbox(name, x.id); load(); }) }, 'Delete'))) : h('p', { class: 'empty' }, 'Nothing here yet.')), e => { console.error(e); fill(out, h('p', { class: 'empty' }, 'This list couldn\u2019t load. Refresh to try again.')); });
+  load(); return h('section', null, h('h2', { class: 'sec-t' }, title), out);
+}
+let builderFilter = '', lastPage = '';
 const ranked = () => of('project').sort((a, b) => b.voters.length - a.voters.length || b.createdAt - a.createdAt);
 const upcoming = () => events.around.filter(e => new Date(e.end + 'T23:59:59+04:00') > Date.now()).sort((a, b) => a.start.localeCompare(b.start));
-const sec = (t, r, l) => h('header', { class: 'sec' }, h('h2', null, t), h('a', { class: 'link', href: '#' + r }, l));
 const extLink = (u, t, c) => { const s = safeUrl(u); return s ? h('a', { href: s, target: '_blank', rel: 'noopener', class: c }, t) : h('span', null, t); };
 const dateBox = e => h('time', { class: 'date', datetime: e.start }, h('b', null, String(+e.start.slice(8))), h('span', null, new Date(e.start).toLocaleDateString('en-AE', { month: 'short' })));
 const gcal = e => `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.title)}&dates=${e.start.replace(/-/g, '')}/${new Date(new Date(e.end) - 0 + DAY).toISOString().slice(0, 10).replace(/-/g, '')}&location=${encodeURIComponent(e.city + ', UAE')}&details=${encodeURIComponent(e.url)}`;
@@ -334,43 +365,58 @@ async function exportRegs(e) {
 }
 
 /* ---------- shell ---------- */
-const go = r => { location.hash = '#' + r; };
+const go = r => navigate(pathOf(r));
+function navigate(path) { if (path === location.pathname) return scrollTo(0); lastPage = location.pathname; history.pushState(null, '', path); route(); }
+addEventListener('click', e => {
+  const a = e.target.closest?.('a[href^="/"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+  e.preventDefault(); navigate(a.getAttribute('href'));
+});
 const nav = h('nav', { class: 'nav', 'aria-label': 'Main' }), tabs = h('nav', { class: 'tabs', 'aria-label': 'Main' }), acct = h('div', { class: 'acct' }), main = h('main', { id: 'main', tabindex: '-1' }), banner = h('div', { class: 'banner', hidden: true });
 function shell() {
-  const foot = h('footer', { class: 'foot' }, h('div', { class: 'wrap' }, h('div', null, h('strong', null, 'Desert Devs'), h('p', null, 'A community for developers across the UAE.')), h('ul', null, SOCIAL.map(([n, u]) => h('li', null, extLink(u, n)))), h('ul', null, NAV.map(([r, n]) => h('li', null, h('a', { href: '#' + r }, n))))));
-  document.getElementById('app').append(h('a', { class: 'skip', href: '#main', onclick: e => { e.preventDefault(); main.focus(); } }, 'Skip to content'), h('header', { class: 'top' }, h('a', { class: 'brand', href: '#home' }, h('img', { src: LOGO, alt: '', width: 34, height: 34 }), h('b', null, 'Desert Devs'), h('small', null, 'The UAE\u2019s', h('br'), 'developer community')), nav, acct), banner, main, foot, tabs);
+  const foot = h('footer', { class: 'foot' }, h('div', { class: 'wrap' },
+    h('div', null, h('strong', null, 'Desert Devs'), h('p', null, 'The developer community for the UAE.'), extLink(SOCIAL[2][1], [icon('insta'), '@desertdevs7 on Instagram'], 'insta'), h('p', null, h('a', { href: '/feedback/' }, 'Send feedback'))),
+    h('ul', null, SOCIAL.map(([n, u]) => h('li', null, extLink(u, n)))),
+    h('ul', null, NAV.map(([r, n]) => h('li', null, h('a', { href: pathOf(r) }, n))), [['about', 'About'], ['feedback', 'Feedback'], ['privacy', 'Privacy']].map(([r, n]) => h('li', null, h('a', { href: pathOf(r) }, n))))));
+  const app = document.getElementById('app'); app.textContent = '';
+  app.append(h('a', { class: 'skip', href: '#main', onclick: e => { e.preventDefault(); main.focus(); } }, 'Skip to content'), h('header', { class: 'top' }, h('a', { class: 'brand', href: '/' }, h('img', { src: LOGO, alt: '', width: 34, height: 34 }), h('b', null, 'Desert Devs'), h('small', null, 'The UAE\u2019s', h('br'), 'developer community')), nav, acct), banner, main, foot, tabs);
 }
-const LOGO = 'assets/logo.png';
-const ctx = { get S() { return S; }, get posts() { return posts; }, get challenges() { return challenges.challenges; }, get events() { return events; }, get news() { return news; }, live: (...a) => live(...a), off: f => pageOff.push(f), listState: (...a) => listState(...a), of, week, build, lastVisit, SOCIAL, WA, need, newPost, signIn, profile, openPost, go: r => go(r), cover: p => cover(p), voteBtn: p => voteBtn(p), byline: p => byline(p), ranked: () => ranked(), upcoming: () => upcoming(), dateBox: e => dateBox(e), deadline: c => deadline(c), extLink: (...a) => extLink(...a), fmt, plural, VISION: () => VISION };
-let shownRoute = null;
-function route() {
-  const r = location.hash; if (shownRoute === null) { shownRoute = r; return render(); } shownRoute = r; throughTube(render);
+const LOGO = '/assets/logo.png';
+const ctx = { get S() { return S; }, get posts() { return posts; }, get challenges() { return challenges.challenges; }, get events() { return events; }, get news() { return news; }, live: (...a) => live(...a), off: f => pageOff.push(f), listState: (...a) => listState(...a), of, week, build, lastVisit, SOCIAL, WA, need, newPost, signIn, profile, openPost, go: r => go(r), cover: p => cover(p), voteBtn: p => voteBtn(p), byline: p => byline(p), ranked: () => ranked(), upcoming: () => upcoming(), dateBox: e => dateBox(e), deadline: c => deadline(c), extLink: (...a) => extLink(...a), fmt, plural, VISION: () => VISION, feedbackForm: () => feedbackForm(), pathOf, challengePage };
+let shown = false;
+function route() { if (!shown) { shown = true; return render(); } throughTube(render); }
+/* Old links used #events. Send them to the real address. */
+function fixHash() { const r = location.hash.match(/^#\/?(\w+)$/)?.[1]; if (r && PAGES[r]) history.replaceState(null, '', pathOf(r)); }
+function setMeta(p) {
+  document.title = p.title; const url = SITE + p.path;
+  document.querySelector('meta[name=description]')?.setAttribute('content', p.desc); document.querySelector('link[rel=canonical]')?.setAttribute('href', url);
+  for (const [k, v] of [['og:title', p.title], ['og:description', p.desc], ['og:url', url]]) document.querySelector(`meta[property="${k}"]`)?.setAttribute('content', v);
 }
 function render() {
-  const r = (location.hash.match(/^#\/?(\w*)/)?.[1]) || 'home', v = views[r] ? r : 'home';
+  const [r = 'home', id] = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean), v = PAGES[r] && (!id || r === 'challenges') ? r : 'missing';
   pageOff.forEach(f => f()); pageOff = [];
   document.body.dataset.page = v;
-  const link = ([k, n, i]) => h('a', { href: '#' + k, 'aria-current': k === v ? 'page' : null }, icon(i), h('span', null, n));
+  const link = ([k, n, i]) => h('a', { href: pathOf(k), 'aria-current': k === v ? 'page' : null }, icon(i), h('span', null, n));
   fill(nav, NAV.map(link));
-  fill(tabs, [['home', 'Home', 'home'], NAV[0], NAV[3], NAV[4]].map(link), h('button', { 'aria-current': ['events', 'showcase', 'news', 'builders'].includes(v) ? 'page' : null, onclick: () => dialog('More', (b, close) => { b.append(h('div', { class: 'more' }, [NAV[1], NAV[2], NAV[5], NAV[6]].map(n => { const a = link(n); a.addEventListener('click', close); return a; }), extLink(WA, 'WhatsApp group'))); }, 'narrow') }, icon('menu'), h('span', null, 'More')));
-  fill(main, views[v]()); jump(); if (v !== 'chat') pageOff.push(watchDecodes(main));
-  document.title = v === 'home' ? 'Desert Devs' : `${NAV.find(n => n[0] === v)[1]}, Desert Devs`;
+  fill(tabs, [['home', 'Home', 'home'], NAV[0], NAV[3], NAV[4]].map(link), h('button', { 'aria-current': ['events', 'showcase', 'news', 'builders', 'about', 'feedback'].includes(v) ? 'page' : null, onclick: () => dialog('More', (b, close) => { b.append(h('div', { class: 'more' }, [NAV[1], NAV[2], NAV[5], NAV[6]].map(n => { const a = link(n); a.addEventListener('click', close); return a; }), [['about', 'About'], ['feedback', 'Send feedback']].map(([r, n]) => h('a', { href: pathOf(r), onclick: close }, icon(r === 'about' ? 'people' : 'chat'), n)), extLink(SOCIAL[2][1], [icon('insta'), 'Instagram']), extLink(WA, [icon('reply'), 'WhatsApp group']))); }, 'narrow') }, icon('menu'), h('span', null, 'More')));
+  fill(main, views[v](id)); jump(); if (v !== 'chat') pageOff.push(watchDecodes(main));
+  const c = id && challenges.challenges.find(x => x.id === id);
+  if (v === 'missing' || (id && !c)) document.title = 'Page not found | Desert Devs'; else setMeta(c ? challengePage(c) : PAGES[v]);
 }
 const fresh = async (u, fallback, ok) => { try { const r = await fetch(u, { cache: 'no-cache' }); const j = r.ok && await r.json(); return ok(j) ? j : fallback; } catch { return fallback; } };
 
 (async () => {
-  shell();
-  const [cfg, c, e, n] = await Promise.all([fresh('config.json', {}, x => x), fresh('data/challenges.json', challengesData, x => x?.challenges), fresh('data/events.json', eventsData, x => x?.community), fresh('data/news.json', newsData, x => x?.items?.length)]);
+  history.scrollRestoration = 'manual'; fixHash();
+  const [cfg, c, e, n] = await Promise.all([fresh('/config.json', {}, x => x), fresh('/data/challenges.json', challengesData, x => x?.challenges), fresh('/data/events.json', eventsData, x => x?.community), fresh('/data/news.json', newsData, x => x?.items?.length)]);
   challenges = c; events = e; news = n;
   try { S = await openStore(cfg); } catch (x) { console.error(x); S = await openStore({}); }
   if (!S.live) { banner.hidden = false; banner.title = 'Posts stay in this browser'; fill(banner, 'Preview'); }
-  let was;
+  shell(); let was;
   S.onUser(u => {
     fill(acct, u ? h('button', { class: 'me-btn', onclick: profile, 'aria-label': 'Your profile' }, avatar(u.uid, 34)) : h('button', { class: 'btn small', onclick: () => signIn() }, 'Sign in'));
     if (u && u.uid !== was) { was = u.uid; streak(u); } if (!u) was = null; changed();
   });
   S.watchPosts((p, err) => { posts = p; postsReady = true; postsError = !!err; changed(); });
   refreshCounts();
-  addEventListener('hashchange', route); route();
+  addEventListener('popstate', route); addEventListener('hashchange', () => { if (location.hash) { const b = location.pathname; fixHash(); if (location.pathname !== b) route(); } }); route();
   addEventListener('pagehide', () => local.set('dd-visit', String(Date.now())));
 })();

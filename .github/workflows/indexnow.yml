@@ -1,0 +1,15 @@
+name: Tell search engines about changes
+on:
+  push:
+    branches: [main]
+    paths: ['sitemap.xml']
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sleep 120
+      - run: |
+          grep -o '<loc>[^<]*' sitemap.xml | cut -c6- | jq -R . | jq -s '{host:"desertdevs.ae",key:"41d7dc252854f10bebb49e43927a173d",keyLocation:"https://desertdevs.ae/41d7dc252854f10bebb49e43927a173d.txt",urlList:.}' > body.json
+          curl -sS --retry 2 -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json; charset=utf-8' --data @body.json https://api.indexnow.org/indexnow

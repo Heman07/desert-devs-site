@@ -5,9 +5,9 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const DIVE = 1.5, HOLD = 2.4; let booted = false;
 
 function loader() {
-  if (booted || calm) { booted = true; return null; } booted = true;
-  const pct = h('b', null, '0%'), bars = Array.from({ length: 25 }, () => h('i')), el = h('div', { class: 'loader', role: 'status', 'aria-label': 'Loading' }, h('div', null, h('p', null, h('strong', null, 'Desert Devs'), pct), h('div', { class: 'bars' }, bars), h('p', { class: 'dim' }, 'Warming up the screen')));
-  document.body.append(el); let real = 0, shown = 0, closed = false; const t0 = performance.now(); lenis?.stop();
+  if (booted || calm) { document.getElementById('boot')?.remove(); booted = true; return null; } booted = true;
+  const el = document.getElementById('boot'); if (!el) return null; const pct = el.querySelector('b'), bars = [...el.querySelectorAll('i')];
+ let real = 0, shown = 0, closed = false; const t0 = performance.now(); lenis?.stop();
   const off = onTick(t => { const e = (t - t0) / 1000; const goal = Math.min(real, e / 1.1) * 100; shown += (goal - shown) * .16; if (goal >= 100 && shown > 99) shown = 100; if (e > 6) shown = 100; pct.textContent = Math.round(shown) + '%'; bars.forEach((b, i) => { b.className = shown >= (i + 1) * 4 - 2 ? 'on' : ''; }); if (shown >= 100 && !closed) { closed = true; end(); } });
   const done = []; const end = () => { off(); el.classList.add('out'); lenis?.start(); setTimeout(() => el.remove(), 700); done.forEach(f => f()); };
   return { progress: p => { real = Math.max(real, p); }, then: f => done.push(f), kill: () => { if (!closed) { closed = true; end(); } } };
@@ -18,7 +18,7 @@ export function homeView(c) {
   const canvas = h('canvas', { class: 'pc', 'aria-hidden': 'true' });
   const l1 = h('span', null, 'Desert'), l2 = h('span', null, 'Devs'), title = h('h1', { class: 'hero-t' }, l1, ' ', l2);
   const copy = h('div', { class: 'hero-c' }, h('p', null, 'The developer community for the UAE. Find teammates, learn from someone nearby and show what you shipped.'),
-    h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => (c.S.user ? c.go('chat') : c.signIn(() => c.profile())) }, 'Join the community'), h('a', { class: 'btn quiet', href: '#challenges' }, 'See open challenges')));
+    h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => (c.S.user ? c.go('chat') : c.signIn(() => c.profile())) }, 'Join the community'), h('a', { class: 'btn quiet', href: '/challenges/' }, 'See open challenges')));
   const enter = h('button', { class: 'enter', onclick: () => scrollTo(top() + 1.95 * V(), 3) }, 'Step inside', icon('down'));
   const phosphor = h('div', { class: 'phosphor' }, h('div'));
   const say = h('p', { class: 'say' }, h('b', null, 'Desert Devs'), arrow(), 'turns developers across the UAE', arrow(), 'into teams that ship.');
@@ -26,12 +26,12 @@ export function homeView(c) {
 
   const mini = (type, items, text, none) => live(h('div', { class: 'mini' }), () => listState(items(), p => h('button', { onclick: () => c.openPost(p.id) }, h('span', { dir: 'auto' }, p.title), h('small', null, p.example ? 'Example' : text(p))), none));
   const PANELS = [
-    ['Team', 'Pick a live challenge and find the people to enter it with.', h('div', { class: 'mini' }, c.challenges.slice(0, 3).map(x => h('a', { href: '#challenges' }, h('span', null, x.title), c.deadline(x)))), 'challenges', 'See the challenges'],
+    ['Team', 'Pick a live challenge and find the people to enter it with.', h('div', { class: 'mini' }, c.challenges.slice(0, 3).map(x => h('a', { href: c.challengePage(x).path }, h('span', null, x.title), c.deadline(x)))), 'challenges', 'See the challenges'],
     ['Ship', 'Put your build in front of developers who will try it and tell you what they think.', mini('project', () => c.ranked().slice(0, 3), p => c.plural(p.voters.length, 'vote'), 'No projects yet. Yours could be first.'), 'showcase', 'Open the showcase'],
     ['Learn', 'Ask for help with a sample of where you\u2019re stuck. If it works out, buy your helper a coffee.', mini('learn', () => of('learn').filter(p => p.status === 'open').slice(0, 3), p => c.plural(p.replyCount || 0, 'reply', 'replies'), 'No open requests. Ask the first one.'), 'learn', 'Ask or help'],
-    ['Meet', 'Meetups and hackathons across the UAE. Register without an account.', h('div', { class: 'mini' }, [...c.events.community, ...c.upcoming().slice(0, 1)].map(e => h('a', { href: '#events' }, h('span', null, e.title), h('small', null, e.start ? c.fmt(e.start) : 'Date to be announced')))), 'events', 'Register for an event'],
+    ['Meet', 'Meetups and hackathons across the UAE. Register without an account.', h('div', { class: 'mini' }, [...c.events.community, ...c.upcoming().slice(0, 1)].map(e => h('a', { href: '/events/' }, h('span', null, e.title), h('small', null, e.start ? c.fmt(e.start) : 'Date to be announced')))), 'events', 'Register for an event'],
   ];
-  const panels = PANELS.map(([w, t, rows, r, cta], i) => h('section', { class: 'panel', 'aria-label': w }, h('div', { class: 'slashes', 'aria-hidden': 'true' }, PANELS.map((_, j) => h('i', { class: j <= i ? 'on' : '' }))), h('h2', { 'data-d': 60 }, w), h('p', { class: 'lead' }, t), rows, h('a', { class: 'btn', href: '#' + r }, cta)));
+  const panels = PANELS.map(([w, t, rows, r, cta], i) => h('section', { class: 'panel', 'aria-label': w }, h('div', { class: 'slashes', 'aria-hidden': 'true' }, PANELS.map((_, j) => h('i', { class: j <= i ? 'on' : '' }))), h('h2', { 'data-d': 60 }, w), h('p', { class: 'lead' }, t), rows, h('a', { class: 'btn', href: c.pathOf(r) }, cta)));
   const how = h('div', { class: 'how' }, panels.map((p, i) => h('div', { class: 'step' + (i ? '' : ' first') }, p)));
   /* phones: the computer keeps the top half, panels slide sideways below it */
   const row = h('div', { class: 'row-x' }), track = h('div', { class: 'track' }, row); stage.append(track);
@@ -85,9 +85,10 @@ export function homeView(c) {
     h('section', { class: 'weekband' }, h('div', { class: 'wrap' }, h('div', null, h('p', null, `Build of the week ${c.week.n}`), h('h2', { 'data-d': 26 }, c.build[0]), h('p', { class: 'lead' }, c.build[1], ' Use any stack, keep it small and publish before Monday.')),
       h('div', { class: 'week-side' }, h('strong', null, String(left)), h('span', null, left === 1 ? 'day left' : 'days left'), h('button', { class: 'btn dark', onclick: c.need(() => c.newPost('project', { week: c.week.key })) }, 'Publish your build')))),
     h('section', { class: 'fresh' }, h('h2', { class: 'huge', 'data-d': 45 }, 'Built here'), h('div', { class: 'strip-box' }, strip), since, car,
-      h('div', { class: 'car-nav' }, h('button', { class: 'icon-btn', 'aria-label': 'Previous project', onclick: () => step(-1) }, icon('left')), h('a', { class: 'btn quiet', href: '#showcase' }, 'All projects'), h('button', { class: 'icon-btn', 'aria-label': 'Next project', onclick: () => step(1) }, icon('right')))),
-    h('section', { class: 'wrap two pulse' }, h('div', null, h('h2', { 'data-d': 26 }, 'UAE tech news'), h('ul', { class: 'nmini' }, c.news.items.slice(0, 5).map(n => h('li', null, c.extLink(n.url, n.title), h('span', null, `${n.source}, ${c.fmt(n.date)}`)))), h('a', { class: 'link', href: '#news' }, 'All news')),
-      h('div', null, h('h2', { 'data-d': 26 }, 'Where the UAE is heading'), h('ol', { class: 'aims' }, c.VISION().slice(0, 4).map(([w, n, t]) => h('li', null, h('strong', null, n), h('p', null, t, h('small', null, w))))), h('a', { class: 'link', href: '#news' }, 'Targets and sources'))),
-    h('section', { class: 'joinus' }, h('div', { class: 'wrap' }, h('h2', { class: 'huge', 'data-d': 45 }, 'Come say hello'), h('p', { class: 'lead' }, 'Six chat rooms here, and the WhatsApp group for everything in between.'), h('div', { class: 'actions' }, h('a', { class: 'btn', href: '#chat' }, 'Open the chat'), c.extLink(c.WA, 'Join on WhatsApp', 'btn quiet')))))];
+      h('div', { class: 'car-nav' }, h('button', { class: 'icon-btn', 'aria-label': 'Previous project', onclick: () => step(-1) }, icon('left')), h('a', { class: 'btn quiet', href: '/showcase/' }, 'All projects'), h('button', { class: 'icon-btn', 'aria-label': 'Next project', onclick: () => step(1) }, icon('right')))),
+    h('section', { class: 'wrap two pulse' }, h('div', null, h('h2', { 'data-d': 26 }, 'UAE tech news'), h('ul', { class: 'nmini' }, c.news.items.slice(0, 5).map(n => h('li', null, c.extLink(n.url, n.title), h('span', null, `${n.source}, ${c.fmt(n.date)}`)))), h('a', { class: 'link', href: '/news/' }, 'All news')),
+      h('div', null, h('h2', { 'data-d': 26 }, 'Where the UAE is heading'), h('ol', { class: 'aims' }, c.VISION().slice(0, 4).map(([w, n, t]) => h('li', null, h('strong', null, n), h('p', null, t, h('small', null, w))))), h('a', { class: 'link', href: '/news/' }, 'Targets and sources'))),
+    h('section', { class: 'joinus' }, h('div', { class: 'wrap' }, h('h2', { class: 'huge', 'data-d': 45 }, 'Come say hello'), h('p', { class: 'lead' }, 'Six chat rooms here, and the WhatsApp group for everything in between.'), h('div', { class: 'actions' }, h('a', { class: 'btn', href: '/chat/' }, 'Open the chat'), c.extLink(c.WA, 'Join on WhatsApp', 'btn quiet'), c.extLink(c.SOCIAL[2][1], [icon('insta'), 'Follow on Instagram'], 'btn quiet')))),
+    h('section', { class: 'fb', id: 'feedback' }, h('div', { class: 'wrap two' }, h('div', null, h('h2', { 'data-d': 26 }, 'What should we improve?'), h('p', { class: 'lead' }, 'Found a bug, missing something or have an idea? Tell us. It goes straight to the Desert Devs inbox.')), c.feedbackForm())))];
 }
 const arrow = () => { const s = icon('right'); s.classList.add('arr'); return s; };

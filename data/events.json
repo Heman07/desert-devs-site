@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-24",
+ "checked": "2026-12-25",
  "community": [
   {
    "id": "meetup-01",
@@ -26,6 +26,13 @@
  ],
  "around": [
   {
+   "title": "Mobile Developers Week",
+   "start": "2027-01-12",
+   "end": "2027-01-14",
+   "city": "Abu Dhabi",
+   "url": "https://dev.events/conferences/mobile-developers-week-2027-9aq0bye3"
+  },
+  {
    "title": "BlockDown Festival Dubai",
    "start": "2027-01-26",
    "end": "2027-01-27",
@@ -40,11 +47,25 @@
    "url": "https://www.gccbusinessnews.com/sef-2027-application-startup-competition/"
   },
   {
+   "title": "ICADS 2027",
+   "start": "2027-02-01",
+   "end": "2027-02-03",
+   "city": "Dubai",
+   "url": "https://dev.events/conferences/icads-2027-htyyi-yc"
+  },
+  {
    "title": "Step Dubai",
    "start": "2027-02-03",
    "end": "2027-02-04",
    "city": "Dubai",
    "url": "https://dev.events/conferences/step-dubai-2027-dw9e-17l"
+  },
+  {
+   "title": "FinNext Conference Dubai",
+   "start": "2027-02-06",
+   "end": "2027-02-06",
+   "city": "Dubai",
+   "url": "https://dev.events/conferences/fin-next-conference-dubai-2027-wr3ihojp"
   },
   {
    "title": "Enterprise Private AI UAE",
@@ -66,6 +87,13 @@
    "end": "2027-04-22",
    "city": "Dubai",
    "url": "https://dev.events/conferences/token-2049-dubai-zjdfcnml"
+  },
+  {
+   "title": "GISEC Global",
+   "start": "2027-05-04",
+   "end": "2027-05-06",
+   "city": "Dubai",
+   "url": "https://gisec.ae/"
   }
  ]
 }

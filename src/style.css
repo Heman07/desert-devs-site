@@ -208,3 +208,12 @@ body[data-page=chat] #main{padding-bottom:0}body[data-page=chat] .foot{display:n
   .foot .wrap{grid-template-columns:1fr 1fr}.foot .wrap>div{grid-column:1/-1}.foot ul:last-child{columns:1}.hero-c .btn{flex:1 1 auto;padding-inline:14px}.seg button{padding:0 12px;font-size:14px}.replies{margin:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* feedback, about, footer */
+.fb{border-top:1px solid var(--line);padding:clamp(64px,8vw,120px) 0}.fb h2{font-size:clamp(30px,4.4vw,68px);line-height:.94;letter-spacing:-.06em;margin-bottom:20px}.fb .lead{color:var(--dim)}
+.fb-form{min-width:0}.fb-page{max-width:760px}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,5vw,80px)}.qa section{border-top:1px solid var(--line);padding:24px 0 32px}.qa h2{font-size:clamp(20px,1.9vw,27px);line-height:1.1;margin-bottom:12px}.qa p{color:var(--dim);max-width:62ch}
+.ch h2 a{text-decoration:none}.ch h2 a:hover{color:var(--accent)}
+.foot .insta{gap:10px;color:var(--accent);font-weight:600;margin-top:12px;min-height:44px}.rows .row strong{display:block}
+.page-head h1{text-wrap:balance}.static-nav{position:static}
+@media(max-width:990px){.qa{grid-template-columns:minmax(0,1fr)}}

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --splitting --format=esm --minify --outdir=assets --loader:.json=json && cp src/style.css assets/style.css"
+    "build": "rm -f assets/*.js && esbuild src/main.js --bundle --splitting --format=esm --minify --outdir=assets --loader:.json=json && cp src/style.css assets/style.css && node scripts/prerender.mjs"
   },
   "dependencies": {
     "three": "0.180.0",

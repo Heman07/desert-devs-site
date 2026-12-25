@@ -34,3 +34,11 @@ Source is in `src/`. The build writes to `assets/`.
 ## Design
 
 The look is based on the free "Phosphor" design from MotionSites. The 3D computer (`assets/pc.glb`) is the model that design supplies, from github.com/MahumSamar/crt-dive-studio-model. `src/pc.js` holds the 3D scene, `src/screens.js` what its screen shows, `src/home.js` the scroll story and `src/motion.js` smooth scrolling and page transitions.
+
+## Admin, feedback and search
+
+- `desertdevs7@gmail.com` is the admin. It is set in `config.json` (`adminEmail`) and enforced in `firestore.rules`; change both together, then publish the rules in the Firebase console.
+- Signed in as the admin: registrations download from Events, the feedback inbox and reported posts are on `/feedback/`, and any post or message can be deleted.
+- Feedback is saved in Firestore and emailed to `feedbackTo` through FormSubmit. The first message triggers a one-time confirmation email.
+- Every section is a real page, written by `scripts/prerender.mjs` from `data/` and `src/pages.js`, with `sitemap.xml` and `llms.txt`. Run `npm run build` after changes. The news job reruns it.
+- `.github/workflows/indexnow.yml` tells Bing and other IndexNow search engines when pages change.

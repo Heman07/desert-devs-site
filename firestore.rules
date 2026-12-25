@@ -2,13 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function isOwner() { return signedIn() && request.auth.token.get('email', '') == 'desertdevs7@gmail.com' && request.auth.token.get('email_verified', false) == true; }
+    function isAdmin() { return isOwner() || (signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid))); }
     function text(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
     function optional(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
     function mine(d) { return d.uid == request.auth.uid && text(d.name, 40) && d.createdAt == request.time; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
-    // Make someone a moderator by adding a document with their user ID here, in the Firebase console.
+    // desertdevs7@gmail.com is always an admin. Make someone else a moderator by adding a document with their user ID here, in the Firebase console.
     match /admins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
     }
@@ -78,6 +79,15 @@ service cloud.firestore {
         && optional(request.resource.data, 'level', 40) && optional(request.resource.data, 'team', 60)
         && optional(request.resource.data, 'link', 200) && optional(request.resource.data, 'notes', 600)
         && request.resource.data.keys().hasOnly(['eventId', 'name', 'email', 'emirate', 'role', 'level', 'team', 'link', 'notes', 'createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+    }
+
+    // Anyone can send feedback. Only moderators can read it.
+    match /feedback/{item} {
+      allow create: if text(request.resource.data.kind, 40) && text(request.resource.data.text, 1500)
+        && optional(request.resource.data, 'email', 120) && optional(request.resource.data, 'page', 100)
+        && request.resource.data.keys().hasOnly(['kind', 'text', 'email', 'page', 'createdAt'])
         && request.resource.data.createdAt == request.time;
       allow read, delete: if isAdmin();
     }

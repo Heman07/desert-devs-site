@@ -15,7 +15,8 @@ const words = t => new Set(t.toLowerCase().match(/[a-z0-9]{4,}/g) || []);
 const alike = (a, b) => { const A = words(a), B = words(b); let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.max(1, Math.min(A.size, B.size)) > 0.6; };
 export function pick(items, max = 14) {
   const out = [], per = {};
-  for (const i of items.sort((a, b) => b.date.localeCompare(a.date))) {
+  const off = /betting|arrest|murder|killed|syndicate|extradit|scam|horoscope|gold rate/i;
+  for (const i of items.filter(i => !off.test(i.title)).sort((a, b) => b.date.localeCompare(a.date))) {
     if (out.length >= max) break;
     if ((per[i.source] || 0) >= 3 || out.some(o => alike(o.title, i.title))) continue;
     per[i.source] = (per[i.source] || 0) + 1; out.push(i);
